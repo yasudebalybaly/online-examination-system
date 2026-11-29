@@ -1,0 +1,84 @@
+
+> online-examination-system@0.1.0 test
+> jest --runInBand
+
+PASS tests/integration/submission.integration.test.js
+PASS tests/integration/security-and-lifecycle.integration.test.js
+PASS tests/integration/deadline.integration.test.js
+PASS tests/integration/answer.integration.test.js
+PASS tests/system/examination-workflow.test.js
+PASS tests/integration/exam.integration.test.js
+PASS tests/integration/result.integration.test.js
+PASS tests/integration/question.integration.test.js
+PASS tests/integration/auth.integration.test.js
+PASS tests/integration/automatic-submission.integration.test.js
+  ● Console
+
+    console.error
+      Automatic attempt finalization failed for attempt 6
+
+    [0m [90m 47 |[39m         } [36mcatch[39m (error) {
+     [90m 48 |[39m           [36mif[39m (error[33m.[39mstatusCode [33m!==[39m [35m409[39m) {
+    [31m[1m>[22m[39m[90m 49 |[39m             console[33m.[39merror(
+     [90m    |[39m                     [31m[1m^[22m[39m
+     [90m 50 |[39m               [32m`Automatic attempt finalization failed for attempt ${item.id}`[39m
+     [90m 51 |[39m             )[33m;[39m
+     [90m 52 |[39m           }[0m
+
+      at error (backend/services/attemptWorker.js:49:21)
+      at processExpiredAttempts (backend/services/attemptWorker.js:66:19)
+      at Object.startAttemptWorker (tests/integration/automatic-submission.integration.test.js:132:20)
+
+    console.error
+      Automatic attempt finalization failed for attempt 6
+
+    [0m [90m 47 |[39m         } [36mcatch[39m (error) {
+     [90m 48 |[39m           [36mif[39m (error[33m.[39mstatusCode [33m!==[39m [35m409[39m) {
+    [31m[1m>[22m[39m[90m 49 |[39m             console[33m.[39merror(
+     [90m    |[39m                     [31m[1m^[22m[39m
+     [90m 50 |[39m               [32m`Automatic attempt finalization failed for attempt ${item.id}`[39m
+     [90m 51 |[39m             )[33m;[39m
+     [90m 52 |[39m           }[0m
+
+      at Object.error [as processExpiredAttempts] (backend/services/attemptWorker.js:49:21)
+      at Object.processExpiredAttempts (tests/integration/automatic-submission.integration.test.js:136:19)
+
+    console.error
+      Automatic attempt polling failed
+
+    [0m [90m 54 |[39m       }
+     [90m 55 |[39m     } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 56 |[39m       console[33m.[39merror([32m'Automatic attempt polling failed'[39m)[33m;[39m
+     [90m    |[39m               [31m[1m^[22m[39m
+     [90m 57 |[39m     } [36mfinally[39m {
+     [90m 58 |[39m       running [33m=[39m [36mfalse[39m[33m;[39m
+     [90m 59 |[39m     }[0m
+
+      at error (backend/services/attemptWorker.js:56:15)
+      at processExpiredAttempts (backend/services/attemptWorker.js:66:19)
+      at Object.startAttemptWorker (tests/integration/automatic-submission.integration.test.js:149:20)
+
+    console.error
+      Automatic attempt polling failed
+
+    [0m [90m 54 |[39m       }
+     [90m 55 |[39m     } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 56 |[39m       console[33m.[39merror([32m'Automatic attempt polling failed'[39m)[33m;[39m
+     [90m    |[39m               [31m[1m^[22m[39m
+     [90m 57 |[39m     } [36mfinally[39m {
+     [90m 58 |[39m       running [33m=[39m [36mfalse[39m[33m;[39m
+     [90m 59 |[39m     }[0m
+
+      at Object.error [as processExpiredAttempts] (backend/services/attemptWorker.js:56:15)
+      at Object.processExpiredAttempts (tests/integration/automatic-submission.integration.test.js:156:26)
+
+PASS tests/unit/auth.test.js
+PASS tests/unit/deadline.test.js
+PASS tests/unit/validation.test.js
+PASS tests/unit/grading.test.js
+
+Test Suites: 14 passed, 14 total
+Tests:       58 passed, 58 total
+Snapshots:   0 total
+Time:        12.866 s, estimated 14 s
+Ran all test suites.
