@@ -14,7 +14,7 @@ Deliverable 6: Test Execution and Defect Report
 - Test suites: 18 passed, 18 total
 - Tests: 73 passed, 73 total
 - Snapshots: 0
-- Execution duration: 15.896 seconds
+- Execution duration: 15.87 seconds
 - Exit status: success
 
 ## Evidence
