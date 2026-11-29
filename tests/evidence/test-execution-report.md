@@ -5,19 +5,22 @@ Deliverable 6: Test Execution and Defect Report
 
 ## Execution
 - **Command:** `npm test`
-- **Execution date:** 2026-11-29
+- **Execution date:** 29 November 2026
 - **Environment:** Local Windows development environment
 - **Node test database:** `backend/database/test.sqlite`
 - **Test isolation:** Jest ran with `--runInBand`
 
 ## Actual Results
-- Test suites: 14 passed, 0 failed
-- Tests: 58 passed, 0 failed
+- Test suites: 14 passed, 14 total
+- Tests: 58 passed, 58 total
 - Snapshots: 0
-- Execution duration: 13.758 seconds
+- Execution duration: 12.866 seconds
+- Exit status: success
 
 ## Evidence
-This report records a summary of the actual Jest console output. The complete raw terminal log has not been archived.
+The complete raw terminal log is archived at `tests/evidence/jest-test-run.log`. This report records the summarized Jest result.
+
+The log includes expected/error-handling `console.error` messages from automatic-submission tests. These messages verify worker error-handling behavior and do not indicate failed tests: all 14 suites and all 58 tests passed.
 
 ## Defect Status
 No defect is confirmed solely by this summary. Confirmed defects must include reproduction evidence and be recorded in `documentation/06_Defect_Management/defect-log.csv`.

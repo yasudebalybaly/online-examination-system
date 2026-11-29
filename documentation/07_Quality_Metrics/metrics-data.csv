@@ -1,5 +1,5 @@
 Metric,Formula,Actual Value,Measurement Date,Source/Evidence,Status
-Test Pass Rate,(Passed test cases / Executed test cases) * 100,100%,2026-11-29,tests/evidence/test-execution-report.md,MEASURED-BASELINE
+Test Pass Rate,(Passed test cases / Executed test cases) * 100,100%,29 November 2026,tests/evidence/test-execution-report.md; tests/evidence/jest-test-run.log,MEASURED-BASELINE
 Requirements Test Coverage,(Requirements with executed tests / Total requirements) * 100,PENDING,NOT AVAILABLE,documentation/02_SRS/requirements-test-coverage-review.md,NOT MEASURED - 69-REQUIREMENT RTM
 Defect Retest Success Rate,(Defects passing retest / Defects submitted for retest) * 100,N/A,2026-11-29,No defect submitted for retest,NOT APPLICABLE
 Defect Density,Confirmed defects / Documented code size,NOT MEASURED,NOT AVAILABLE,No meaningful final code-size and confirmed-defect basis,NOT MEASURED
