@@ -321,7 +321,7 @@ GitHub preparation includes issue templates and a pull-request template. The gro
 - Issue tracking
 - Conflict resolution
 
-Actual individual contributions and reviewed pull requests remain pending repository evidence.
+Muhammad Yasir's final integration contribution is documented in merged PR #3. Individual contributions from Ghulam Mujtaba and Abdul Baseer, and their respective reviews, remain pending evidence.
 
 Reference: [Git Collaboration Strategy](../03_System_Design/git-collaboration-strategy.md).
 
@@ -381,7 +381,7 @@ Code review should use the pull-request template and verify:
 - Documentation updates
 - No secrets or database files
 
-Actual pull-request and reviewer records are Pending evidence.
+Yasir's PR #3 was merged into main. Additional teammate pull requests and independent peer-review records remain pending.
 
 ## 4.5 Risk and Mitigation
 
@@ -668,8 +668,8 @@ Do not commit `.env`, real JWT secrets or SQLite database files.
 
 - Browser UI testing is pending.
 - UAT is not evidenced.
-- Raw terminal log is not archived.
-- Screenshots and demonstration evidence are pending.
+- The raw Jest terminal log is archived at tests/evidence/jest-test-run.log.
+- Six application screenshots are available. Additional workflow screenshots and demonstration recordings remain pending.
 - Requirements coverage percentage is pending.
 - Defect density is not measured.
 - Teacher account creation policy remains unresolved.
@@ -678,7 +678,7 @@ Do not commit `.env`, real JWT secrets or SQLite database files.
 
 ## 8.4 Individual Contributions
 
-**Pending evidence.** Existing team records contain no verified GitHub usernames, commits, PR reviews or confirmed meeting assignments. No individual contribution claim should be made until the repository and team meeting evidence support it.
+**Partially verified.** Muhammad Yasir final integration checklist and test evidence were submitted through merged PR #3. Ghulam Mujtaba manual-testing evidence and Abdul Baseer requirements-review evidence remain pending. No unsupported claims are made about their contributions or meeting assignments.
 
 Team:
 
@@ -800,8 +800,8 @@ Do not claim browser-based behavior as evidenced if the demonstration is not per
 | Student workflow recording | Pending |
 | Exam attempt, saved-answer restoration and result screenshots | Pending |
 | Automatic timeout demonstration evidence | Pending |
-| Individual contribution evidence | Pending |
-| GitHub commit, issue and PR review evidence | Pending verification and final capture |
+| Individual contribution evidence | Partially available: Yasir PR #3 merged; Mujtaba and Baseer contributions pending |
+| GitHub commit, issue and PR review evidence | Partially available: Yasir PR #3 merged; teammate PRs and independent reviews pending |
 | Meeting minutes and verified project schedule | Pending |
 | Confirmed defect evidence | No confirmed defect records currently available |
 | Defect fix and retest evidence | Pending |
