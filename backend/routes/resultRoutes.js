@@ -4,7 +4,9 @@ const { authenticate } = require('../middleware/authMiddleware');
 const { requireRole } = require('../middleware/roleMiddleware');
 
 const router = express.Router();
-router.use(authenticate, requireRole('student'));
+router.use(authenticate);
+router.get('/exam/:examId/summary', requireRole('teacher'), controller.listExamSummary);
+router.use(requireRole('student'));
 router.get('/', controller.listResults);
 router.get('/attempt/:attemptId', controller.getResult);
 

@@ -3,7 +3,10 @@ function validateEmail(email) {
 }
 
 function validatePassword(password) {
-  return typeof password === 'string' && password.length >= 8;
+  return typeof password === 'string' &&
+    password.length >= 8 &&
+    /[A-Za-z]/.test(password) &&
+    /\d/.test(password);
 }
 
 function showMessage(elementId, message, type = 'error') {

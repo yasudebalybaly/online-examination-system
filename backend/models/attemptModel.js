@@ -1,11 +1,13 @@
 const { openDatabase } = require('../config/database');
 
-function create(examId, studentId) {
+function create(examId, studentId, startedAt, dueEndTime) {
   const db = openDatabase();
   try {
     const result = db.prepare(
-      'INSERT INTO attempts (exam_id, student_id, status) VALUES (?, ?, ?)'
-    ).run(examId, studentId, 'in_progress');
+      `INSERT INTO attempts
+       (exam_id, student_id, started_at, due_end_time, status)
+       VALUES (?, ?, ?, ?, ?)`
+    ).run(examId, studentId, startedAt, dueEndTime, 'in_progress');
     return db.prepare('SELECT * FROM attempts WHERE id = ?').get(result.lastInsertRowid);
   } finally {
     db.close();
@@ -49,6 +51,23 @@ function listAnswers(attemptId) {
   return answers;
 }
 
+function saveAnswer(attemptId, questionId, selectedOption) {
+  const db = openDatabase();
+  try {
+    const transaction = db.transaction(() => {
+      db.prepare(
+        `INSERT INTO answers (attempt_id, question_id, selected_option)
+         VALUES (?, ?, ?)
+         ON CONFLICT(attempt_id, question_id)
+         DO UPDATE SET selected_option = excluded.selected_option`
+      ).run(attemptId, questionId, selectedOption);
+    });
+    transaction.immediate();
+  } finally {
+    db.close();
+  }
+}
+
 function submit(attemptId) {
   const db = openDatabase();
   const result = db.prepare(
@@ -58,4 +77,12 @@ function submit(attemptId) {
   return result.changes > 0;
 }
 
-module.exports = { create, findByExamAndStudent, findById, saveAnswers, listAnswers, submit };
+module.exports = {
+  create,
+  findByExamAndStudent,
+  findById,
+  saveAnswers,
+  saveAnswer,
+  listAnswers,
+  submit
+};

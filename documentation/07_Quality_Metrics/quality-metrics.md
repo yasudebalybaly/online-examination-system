@@ -2,7 +2,7 @@
 
 ## Test Pass Rate
 **Formula:** (Passed test cases / Executed test cases) × 100
-**Baseline result:** 17 passed / 17 executed × 100 = 100%.
+**Baseline result:** 54 passed / 54 executed × 100 = 100%.
 **Measurement date:** 2026-11-29
 **Evidence:** `tests/evidence/test-execution-report.md`
 

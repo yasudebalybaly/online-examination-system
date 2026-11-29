@@ -12,7 +12,7 @@ function requireJwtSecret() {
 
 async function register({ name, email, password, role = 'student' }) {
   if (!name || !isValidEmail(email) || !isValidPassword(password)) {
-    throw Object.assign(new Error('Name, valid email and a password of at least 8 characters are required'), { statusCode: 400 });
+    throw Object.assign(new Error('Name, valid email and a password of at least 8 characters containing a letter and digit are required'), { statusCode: 400 });
   }
   if (!['student', 'teacher'].includes(role)) {
     throw Object.assign(new Error('Invalid role'), { statusCode: 400 });

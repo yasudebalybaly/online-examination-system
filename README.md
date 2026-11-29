@@ -90,6 +90,7 @@ tests/
 2. Run `npm install`.
 3. Copy `.env.example` to `.env`; this file is intentionally ignored by Git.
 4. Set a local `JWT_SECRET`, database paths and optional seed password variables.
+   The optional `ATTEMPT_WORKER_INTERVAL_MS` controls expired-attempt polling and defaults to 5000 ms.
 5. Initialize or seed the database using the project scripts only after reviewing them.
 6. Start the application with `npm start`.
 7. Open `http://localhost:3000` if the configured port is unchanged.

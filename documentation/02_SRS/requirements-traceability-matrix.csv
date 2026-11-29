@@ -15,8 +15,8 @@ FR-25,PARTIALLY-VERIFIED,tests/integration/question.integration.test.js,rejects 
 FR-26,EXECUTED-PASS,tests/system/examination-workflow.test.js,complete MCQ examination workflow,One start returns 201 and a second start returns 409
 FR-27,PARTIALLY-VERIFIED,tests/system/examination-workflow.test.js,complete MCQ examination workflow,Student receives question text and options; remaining-time behavior is not asserted
 FR-28,PARTIALLY-VERIFIED,tests/system/examination-workflow.test.js,complete MCQ examination workflow,One option is submitted; changing a selection is not tested
-FR-32,PARTIALLY-VERIFIED,tests/system/examination-workflow.test.js,complete MCQ examination workflow,Duplicate attempt start is verified but duplicate submission is not separately verified
-FR-34,PARTIALLY-VERIFIED,tests/unit/grading.test.js,calculates obtained and total marks,The calculation compares a correct and an incorrect selected option and the manual workflow submits an answer, but automatic submission is not tested
+FR-32,EXECUTED-PASS,tests/system/examination-workflow.test.js; tests/integration/submission.integration.test.js,workflow and duplicate submission tests,Duplicate attempt start and duplicate submission are both rejected
+FR-34,EXECUTED-PASS,tests/unit/grading.test.js; tests/integration/automatic-submission.integration.test.js,manual score calculation and automatic saved-answer grading,Manual and automatic grading compare selected and correct options
 FR-35,EXECUTED-PASS,tests/unit/grading.test.js,calculates obtained and total marks,Obtained and total marks are asserted
 FR-36,PARTIALLY-VERIFIED,tests/unit/grading.test.js,calculates percentage safely,Percentage calculation and the zero-total safeguard are asserted, but no rounding case verifies two-decimal rounding
 FR-37,EXECUTED-PASS,tests/unit/grading.test.js,evaluates pass/fail at the passing boundary,Equality passes and below-boundary fails

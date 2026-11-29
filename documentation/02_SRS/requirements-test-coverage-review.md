@@ -8,8 +8,17 @@ The following requirements are adequately verified by an executed passing assert
 
 - **FR-17** — Published-examination visibility/status behavior.
 - **FR-26** — No earlier attempt plus duplicate attempt start prevention.
+- **FR-29** — Server-stored deadline calculation and storage.
+- **FR-31** — Expired attempts are automatically finalized once, including saved answers.
+- **FR-32** — Duplicate attempt and duplicate submission prevention.
+- **FR-34** — Manual and automatic answer comparison.
 - **FR-35** — Obtained-mark calculation.
 - **FR-37** — Pass/fail boundary evaluation.
+- **FR-40** — Cross-student result access prevention.
+- **FR-16** — Published examination closing.
+- **FR-23** — Question editing in a draft examination.
+- **FR-24** — Question deletion in a draft examination.
+- **NFR-04** — Cross-student result access prevention.
 
 ## Requirements Partially Verified
 - **FR-01:** Student registration success and role/token response, not complete registration validation.
@@ -19,6 +28,7 @@ The following requirements are adequately verified by an executed passing assert
 - **FR-08:** Teacher/Student behavior is tested for examination creation only.
 - **FR-11:** Valid examination creation, not complete examination form behavior.
 - **FR-12:** Valid examination values, not title/duration/passing validation boundaries.
+- **FR-13:** Draft examination edit behavior is tested, but complete boundary validation and ownership combinations need more coverage.
 - **FR-20:** Authenticated Teacher can add one valid MCQ.
 - **FR-21:** Invalid correct option is rejected.
 - **FR-25:** One invalid question condition is tested.
@@ -38,8 +48,8 @@ The following requirements are adequately verified by an executed passing assert
 ## Requirements Not Yet Verified
 The following requirement IDs are **PLANNED - NOT EXECUTED** or otherwise lack an adequate executed assertion:
 
-- **FR-02, FR-05, FR-06, FR-09, FR-10, FR-13, FR-14, FR-15, FR-16, FR-18, FR-19, FR-22, FR-23, FR-24, FR-29, FR-30, FR-31, FR-33, FR-40, FR-41, FR-42**
-- **NFR-04, NFR-05, NFR-06, NFR-07, NFR-08, NFR-09, NFR-12, NFR-13, NFR-14, NFR-15, NFR-16, NFR-17, NFR-18, NFR-19, NFR-20, NFR-21, NFR-22, NFR-23, NFR-24, NFR-25, NFR-26, NFR-27**
+- **FR-02, FR-05, FR-06, FR-09, FR-10, FR-14, FR-15, FR-18, FR-19, FR-22, FR-30, FR-33, FR-41, FR-42**
+- **NFR-05, NFR-06, NFR-07, NFR-08, NFR-09, NFR-12, NFR-13, NFR-14, NFR-15, NFR-16, NFR-17, NFR-18, NFR-19, NFR-20, NFR-21, NFR-22, NFR-23, NFR-24, NFR-25, NFR-26, NFR-27**
 
 ## Test Coverage Gaps
 - `tests/integration/question.integration.test.js` has the description "adds an MCQ and does not expose it to unauthenticated users", but it sends the request with a Teacher bearer token. It does not make an unauthenticated request; unauthenticated question access is not tested.

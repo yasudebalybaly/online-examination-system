@@ -28,4 +28,40 @@ function listForStudent(examId) {
   return questions;
 }
 
-module.exports = { create, listByExam, listForStudent };
+function updateQuestion(id, examId, data) {
+  const db = openDatabase();
+  const result = db.prepare(
+    `UPDATE questions
+     SET question_text = ?, option_a = ?, option_b = ?, option_c = ?, option_d = ?, correct_option = ?, marks = ?
+     WHERE id = ? AND exam_id = ?`
+  ).run(
+    data.question_text,
+    data.option_a,
+    data.option_b,
+    data.option_c,
+    data.option_d,
+    data.correct_option,
+    data.marks,
+    id,
+    examId
+  );
+  db.close();
+  return result.changes > 0;
+}
+
+function deleteQuestion(id, examId) {
+  const db = openDatabase();
+  const result = db.prepare(
+    'DELETE FROM questions WHERE id = ? AND exam_id = ?'
+  ).run(id, examId);
+  db.close();
+  return result.changes > 0;
+}
+
+module.exports = {
+  create,
+  listByExam,
+  listForStudent,
+  updateQuestion,
+  deleteQuestion
+};

@@ -11,10 +11,10 @@ Deliverable 6: Test Execution and Defect Report
 - **Test isolation:** Jest ran with `--runInBand`
 
 ## Actual Results
-- Test suites: 8 passed, 0 failed
-- Tests: 17 passed, 0 failed
+- Test suites: 14 passed, 0 failed
+- Tests: 54 passed, 0 failed
 - Snapshots: 0
-- Execution duration: 5.065 seconds
+- Execution duration: 30.880 seconds
 
 ## Evidence
 This report records a summary of the actual Jest console output. The complete raw terminal log has not been archived.

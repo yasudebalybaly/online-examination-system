@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS questions (
   option_c TEXT NOT NULL,
   option_d TEXT NOT NULL,
   correct_option TEXT NOT NULL CHECK (correct_option IN ('A', 'B', 'C', 'D')),
-  marks REAL NOT NULL DEFAULT 1 CHECK (marks > 0),
+  marks INTEGER NOT NULL DEFAULT 1 CHECK (marks > 0),
   FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE
 );
 
@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS attempts (
   exam_id INTEGER NOT NULL,
   student_id INTEGER NOT NULL,
   started_at TEXT NOT NULL DEFAULT (datetime('now')),
+  due_end_time TEXT NOT NULL,
   submitted_at TEXT,
   status TEXT NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress', 'submitted')),
   FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE,

@@ -8,6 +8,7 @@ router.use(authenticate);
 router.get('/', controller.listExams);
 router.post('/', requireRole('teacher'), controller.createExam);
 router.get('/:id', controller.getExam);
+router.patch('/:id', requireRole('teacher'), controller.updateExam);
 router.patch('/:id/status', requireRole('teacher'), controller.updateStatus);
 
 module.exports = router;
