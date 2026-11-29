@@ -1,0 +1,29 @@
+Requirement_ID,Verification_Status,Actual_Test_File,Actual_Test_Description,Assertion_or_Coverage
+Summary,This file is a summary. The master is requirements-traceability-matrix.csv at the project root.,,,
+FR-01,PARTIALLY-VERIFIED,tests/integration/auth.integration.test.js,registers a student and returns a usable bearer token,HTTP 201 success student role and bearer token are verified but full registration validation and Teacher registration are not
+FR-02,PLANNED - NOT EXECUTED,,,,
+FR-03,PARTIALLY-VERIFIED,tests/integration/auth.integration.test.js,registers a student and returns a usable bearer token,Only a valid-registration path is verified
+FR-04,PARTIALLY-VERIFIED,tests/system/examination-workflow.test.js,complete teacher/student workflow,Successful role-bearing login is used but dashboard opening is not tested
+FR-07,PARTIALLY-VERIFIED,tests/unit/validation.test.js,requires passwords to contain at least eight characters; tests/unit/auth.test.js bcrypt verifies matching password,Minimum length and bcrypt verification are partially checked; letter-digit policy and salted database storage are not fully asserted
+FR-08,PARTIALLY-VERIFIED,tests/integration/exam.integration.test.js,rejects examination creation for a student,One role restriction is verified; all Teacher and Student features are not tested
+FR-11,PARTIALLY-VERIFIED,tests/integration/exam.integration.test.js,creates an examination for an authenticated teacher,Valid examination creation and returned title are verified
+FR-12,PARTIALLY-VERIFIED,tests/integration/exam.integration.test.js,creates an examination for an authenticated teacher,Valid values are stored; title limits and invalid duration/passing values are not asserted
+FR-17,EXECUTED-PASS,tests/system/examination-workflow.test.js,complete MCQ examination workflow,Student sees 404 before publication and 200 after publication
+FR-20,PARTIALLY-VERIFIED,tests/integration/question.integration.test.js,adds an MCQ and does not expose it to unauthenticated users,Authenticated Teacher can add a valid MCQ
+FR-21,PARTIALLY-VERIFIED,tests/integration/question.integration.test.js,rejects a question with an invalid correct option,Invalid option E is rejected; exactly-one-correct validation breadth is partial
+FR-25,PARTIALLY-VERIFIED,tests/integration/question.integration.test.js,rejects a question with an invalid correct option,Only one invalid-option condition is tested
+FR-26,EXECUTED-PASS,tests/system/examination-workflow.test.js,complete MCQ examination workflow,One start returns 201 and a second start returns 409
+FR-27,PARTIALLY-VERIFIED,tests/system/examination-workflow.test.js,complete MCQ examination workflow,Student receives question text and options; remaining-time behavior is not asserted
+FR-28,PARTIALLY-VERIFIED,tests/system/examination-workflow.test.js,complete MCQ examination workflow,One option is submitted; changing a selection is not tested
+FR-32,PARTIALLY-VERIFIED,tests/system/examination-workflow.test.js,complete MCQ examination workflow,Duplicate attempt start is verified but duplicate submission is not separately verified
+FR-34,PARTIALLY-VERIFIED,tests/unit/grading.test.js,calculates obtained and total marks,The calculation compares a correct and an incorrect selected option and the manual workflow submits an answer, but automatic submission is not tested
+FR-35,EXECUTED-PASS,tests/unit/grading.test.js,calculates obtained and total marks,Obtained and total marks are asserted
+FR-36,PARTIALLY-VERIFIED,tests/unit/grading.test.js,calculates percentage safely,Percentage calculation and the zero-total safeguard are asserted, but no rounding case verifies two-decimal rounding
+FR-37,EXECUTED-PASS,tests/unit/grading.test.js,evaluates pass/fail at the passing boundary,Equality passes and below-boundary fails
+FR-38,PARTIALLY-VERIFIED,tests/system/examination-workflow.test.js,complete MCQ examination workflow,Submission result and pass status are verified; all stored answer and submission metadata fields are not asserted
+FR-39,PARTIALLY-VERIFIED,tests/system/examination-workflow.test.js,complete MCQ examination workflow,Submitted marks and pass status are returned to the workflow response but Student result-page listing is not verified
+NFR-01,PARTIALLY-VERIFIED,tests/unit/auth.test.js,bcrypt verifies the matching password,Bcrypt matching and mismatch behavior are tested but database password storage is not asserted
+NFR-02,PARTIALLY-VERIFIED,tests/integration/result.integration.test.js,rejects result access without authentication,One protected result endpoint returns 401; all protected routes are not tested
+NFR-03,PARTIALLY-VERIFIED,tests/integration/exam.integration.test.js,rejects examination creation for a student,Server rejects a Student creating an examination; complete role matrix is not tested
+NFR-10,PARTIALLY-VERIFIED,tests/unit/validation.test.js,input validation cases,Several malformed inputs are rejected; all form and endpoint invalid-input cases are not covered
+NFR-11,PARTIALLY-VERIFIED,tests/system/examination-workflow.test.js,complete MCQ examination workflow,Repeated attempt start is rejected by application behavior; duplicate submission and database-constraint enforcement are not separately asserted

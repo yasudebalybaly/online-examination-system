@@ -1,0 +1,6 @@
+Risk ID,Risk Description,Likelihood,Impact,Mitigation,Owner,Status
+R-001,Incorrect grading logic,Medium,High,Unit test calculation boundaries and system test submissions,TBD,Open
+R-002,Unauthorized role access,Medium,High,Require authentication and role middleware,Verify with integration tests,TBD,Open
+R-003,Duplicate submissions,Medium,High,Unique attempt constraint and status check,TBD,Open
+R-004,Test database destroys development data,Low,High,Separate TEST_DB_PATH and setup cleanup,TBD,Open
+R-005,Correct answers disclosed to students,Medium,High,Student-specific question projection,TBD,Open
