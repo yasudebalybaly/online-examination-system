@@ -19,7 +19,7 @@ Latest recorded automated test execution:
 - Test suites: 14 passed
 - Tests: 58 passed
 - Failures: 0
-- Execution time: 13.214 seconds
+- Execution time: 12.694 seconds
 
 Intentional error-handling tests produce console.error output. These messages did not cause test failures.
 
@@ -42,7 +42,7 @@ Existing evidence:
 - Coverage report image
 - Evidence README
 
-The latest Jest log must be refreshed from an actual execution before submission.
+The Jest execution log was refreshed from the latest actual test run.
 
 ## 4. Team Contributions
 
