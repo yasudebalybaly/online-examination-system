@@ -13,6 +13,7 @@ describe('atomic manual submission', () => {
   let studentToken;
   let studentId;
   let examId;
+  let examKey;
   let questionId;
 
   beforeAll(async () => {
@@ -41,8 +42,9 @@ describe('atomic manual submission', () => {
 
     const examResponse = await request(app).post('/api/exams')
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send({ ...fixture.exam, title: 'Atomic Submission Examination' });
+      .send(fixture.createExamPayload({ title: 'Atomic Submission Examination' }));
     examId = examResponse.body.data.id;
+    examKey = examResponse.body.data.exam_key;
 
     const questionResponse = await request(app).post(`/api/questions/exam/${examId}`)
       .set('Authorization', `Bearer ${teacherToken}`)
@@ -69,7 +71,7 @@ describe('atomic manual submission', () => {
     });
     const start = await request(app).post(`/api/attempts/${examId}/start`)
       .set('Authorization', `Bearer ${login.body.data.token}`)
-      .send();
+      .send({ exam_key: examKey });
     return {
       token: login.body.data.token,
       userId: login.body.data.user.id,

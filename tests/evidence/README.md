@@ -12,13 +12,15 @@ This directory contains supporting evidence for the Online Examination System SQ
 
 ## Latest Automated Test Execution
 
-- Test suites passed: 14 of 14
-- Tests passed: 58 of 58
+- Test suites passed: 18 of 18
+- Tests passed: 73 of 73
 - Tests failed: 0
-- Execution time: 12.324 seconds
-- Execution date: 29 November 2026
+- Execution time: 15.896 seconds
+- Execution date: 30 November 2026
 
-Some `console.error` messages appeared during intentionally exercised error-handling scenarios. They did not cause test failures.
+Automatic-submission error-path tests exercise worker error logging. Expected `console.error` output from these cases does not indicate a failed test.
+
+A limited manual browser smoke check is described in `test-execution-report.md`; it is not user acceptance testing or comprehensive browser coverage.
 
 ## Evidence Integrity
 

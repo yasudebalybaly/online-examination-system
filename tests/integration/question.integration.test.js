@@ -14,7 +14,7 @@ describe('question management API', () => {
     teacherToken = login.body.data.token;
     const exam = await request(app).post('/api/exams')
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send(fixture.exam);
+      .send(fixture.createExamPayload());
     examId = exam.body.data.id;
   });
 

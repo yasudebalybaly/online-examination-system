@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create Exam | OES</title>
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/responsive.css"></head>
-<body><nav class="navbar"><strong>Create Examination</strong><a href="teacher-dashboard.html">Back to Dashboard</a></nav>
-<main class="container"><section class="card" style="max-width:700px;margin:24px auto"><h1>Examination Details</h1>
+<body><nav class="navbar"><a class="brand" href="index.html" aria-label="OES, return to home">OES <span>Online Examination System</span></a><strong>Create Examination</strong><a class="btn secondary" href="teacher-dashboard.html">Back to Dashboard</a></nav>
+<main class="container"><section class="card" style="max-width:700px;margin:32px auto"><h1>Examination details</h1><p>Set the timing and passing score. You can add questions after saving.</p>
 <form id="exam-form"><div class="field"><label for="title">Title</label><input id="title" required></div>
+<div class="field"><label for="course-name">Course name</label><input id="course-name" maxlength="120" required></div>
+<div class="field"><label for="exam-key">Student exam key</label><input id="exam-key" minlength="4" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9\x2D]{3,31}" autocomplete="off" required><small>Choose a unique 4-32 character key using letters, numbers or hyphens, then share it with your students.</small></div>
 <div class="field"><label for="description">Description</label><textarea id="description"></textarea></div>
 <div class="field"><label for="duration">Duration (minutes)</label><input id="duration" type="number" min="1" required></div>
-<div class="field"><label for="passing">Passing marks</label><input id="passing" type="number" min="0" step="0.5" required></div>
-<p id="message" role="alert"></p><button class="btn" type="submit">Create Examination</button></form></section></main>
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/teacher.js"></script></body></html>
+<div class="field"><label for="passing">Passing marks</label><input id="passing" type="number" min="0" step="1" required></div>
+<p id="message" role="status" aria-live="polite"></p><div class="back-actions"><button class="btn" type="submit">Create Examination</button><a class="btn secondary" href="teacher-dashboard.html">Cancel</a></div></form></section></main>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/validation.js"></script><script src="js/teacher.js"></script></body></html>

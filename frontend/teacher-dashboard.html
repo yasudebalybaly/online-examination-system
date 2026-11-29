@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teacher Dashboard | OES</title>
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/responsive.css"></head>
-<body><nav class="navbar"><strong>Teacher Dashboard</strong><div class="nav-links"><a href="create-exam.html">Create Exam</a><a href="profile.html">Profile</a><button class="btn secondary" onclick="logout()">Logout</button></div></nav>
-<main class="container dashboard-main"><div class="page-header"><h1>Examinations</h1><a class="btn" href="create-exam.html">New Examination</a></div>
+<body><nav class="navbar"><a class="brand" href="index.html" aria-label="OES, return to home">OES <span>Online Examination System</span></a><strong>Teacher Dashboard</strong><div class="nav-links"><a class="btn secondary" href="teacher-dashboard.html" aria-current="page">Dashboard</a><a href="create-exam.html">Create Exam</a><a href="profile.html">Profile</a><button class="btn secondary" onclick="logout()">Logout</button></div></nav>
+<main class="container dashboard-main"><div class="page-header"><div><h1>Your examinations</h1><p>Create an assessment, manage its questions and review student results.</p></div><a class="btn" href="create-exam.html">New Examination</a></div>
+<p id="dashboard-message" role="status" aria-live="polite"></p>
 <div id="exam-list" class="grid"><p>Loading examinations...</p></div></main>
 <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/teacher.js"></script></body></html>

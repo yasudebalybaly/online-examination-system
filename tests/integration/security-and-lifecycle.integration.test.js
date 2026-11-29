@@ -8,6 +8,7 @@ describe('cross-student access and examination lifecycle', () => {
   let ownerToken;
   let otherToken;
   let examId;
+  let examKey;
   let attemptId;
 
   beforeAll(async () => {
@@ -43,8 +44,9 @@ describe('cross-student access and examination lifecycle', () => {
 
     const exam = await request(app).post('/api/exams')
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send({ ...fixture.exam, title: 'Lifecycle Examination' });
+      .send(fixture.createExamPayload({ title: 'Lifecycle Examination' }));
     examId = exam.body.data.id;
+    examKey = exam.body.data.exam_key;
     const question = await request(app).post(`/api/questions/exam/${examId}`)
       .set('Authorization', `Bearer ${teacherToken}`)
       .send(fixture.question);
@@ -54,7 +56,7 @@ describe('cross-student access and examination lifecycle', () => {
 
     const attempt = await request(app).post(`/api/attempts/${examId}/start`)
       .set('Authorization', `Bearer ${ownerToken}`)
-      .send();
+      .send({ exam_key: examKey });
     attemptId = attempt.body.data.id;
     await request(app).post(`/api/attempts/${attemptId}/submit`)
       .set('Authorization', `Bearer ${ownerToken}`)
@@ -71,11 +73,11 @@ describe('cross-student access and examination lifecycle', () => {
   test('allows teacher to edit draft examination and prevents edit after publication', async () => {
     const draft = await request(app).post('/api/exams')
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send({ ...fixture.exam, title: 'Draft Edit Examination' });
+      .send(fixture.createExamPayload({ title: 'Draft Edit Examination' }));
     const draftId = draft.body.data.id;
     const edit = await request(app).patch(`/api/exams/${draftId}`)
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send({ ...fixture.exam, title: 'Edited Draft Examination' });
+      .send(fixture.createExamPayload({ title: 'Edited Draft Examination' }));
     expect(edit.status).toBe(200);
     const db = openDatabase();
     const updated = db.prepare('SELECT title FROM exams WHERE id=?').get(draftId);
@@ -105,14 +107,14 @@ describe('cross-student access and examination lifecycle', () => {
     });
     const start = await request(app).post(`/api/attempts/${examId}/start`)
       .set('Authorization', `Bearer ${login.body.data.token}`)
-      .send();
+      .send({ exam_key: examKey });
     expect(start.status).toBe(404);
   });
 
   test('supports question edit and delete only while draft', async () => {
     const draft = await request(app).post('/api/exams')
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send({ ...fixture.exam, title: 'Question Edit Examination' });
+      .send(fixture.createExamPayload({ title: 'Question Edit Examination' }));
     const draftId = draft.body.data.id;
     const question = await request(app).post(`/api/questions/exam/${draftId}`)
       .set('Authorization', `Bearer ${teacherToken}`)
@@ -183,7 +185,7 @@ describe('cross-student access and examination lifecycle', () => {
   test('active attempt remains accessible after examination closes', async () => {
     const activeExamResponse = await request(app).post('/api/exams')
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send({ ...fixture.exam, title: 'Active Close Examination' });
+      .send(fixture.createExamPayload({ title: 'Active Close Examination' }));
     const activeExamId = activeExamResponse.body.data.id;
     await request(app).post(`/api/questions/exam/${activeExamId}`)
       .set('Authorization', `Bearer ${teacherToken}`)
@@ -194,7 +196,7 @@ describe('cross-student access and examination lifecycle', () => {
 
     const activeAttempt = await request(app).post(`/api/attempts/${activeExamId}/start`)
       .set('Authorization', `Bearer ${ownerToken}`)
-      .send();
+      .send({ exam_key: activeExamResponse.body.data.exam_key });
     expect(activeAttempt.status).toBe(201);
 
     await request(app).patch(`/api/exams/${activeExamId}/status`)
@@ -208,7 +210,7 @@ describe('cross-student access and examination lifecycle', () => {
 
     const newAttempt = await request(app).post(`/api/attempts/${activeExamId}/start`)
       .set('Authorization', `Bearer ${otherToken}`)
-      .send();
+      .send({ exam_key: activeExamResponse.body.data.exam_key });
     expect(newAttempt.status).toBe(404);
   });
 });

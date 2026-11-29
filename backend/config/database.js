@@ -21,9 +21,77 @@ function openDatabase() {
 function initializeDatabase(db) {
   const schemaPath = path.join(__dirname, '..', 'database', 'schema.sql');
   db.exec(fs.readFileSync(schemaPath, 'utf8'));
+  migrateExamIdentity(db);
   migrateAttemptDeadline(db);
+  migrateQuestionTypes(db);
   migrateResultUniqueness(db);
   return db;
+}
+
+function migrateExamIdentity(db) {
+  const existing = new Set(
+    db.prepare('PRAGMA table_info(exams)').all().map(column => column.name)
+  );
+  if (!existing.has('course_name')) {
+    db.exec("ALTER TABLE exams ADD COLUMN course_name TEXT NOT NULL DEFAULT ''");
+  }
+  if (!existing.has('exam_key')) {
+    db.exec('ALTER TABLE exams ADD COLUMN exam_key TEXT');
+  }
+  db.exec(
+    `CREATE UNIQUE INDEX IF NOT EXISTS uq_exams_exam_key
+     ON exams(exam_key COLLATE NOCASE)
+     WHERE exam_key IS NOT NULL AND exam_key <> ''`
+  );
+}
+
+function migrateQuestionTypes(db) {
+  const additions = {
+    exams: [
+      ['show_mcq_scores', 'INTEGER NOT NULL DEFAULT 0 CHECK (show_mcq_scores IN (0, 1))'],
+      ['show_true_false_scores', 'INTEGER NOT NULL DEFAULT 0 CHECK (show_true_false_scores IN (0, 1))'],
+      ['show_fill_blank_scores', 'INTEGER NOT NULL DEFAULT 0 CHECK (show_fill_blank_scores IN (0, 1))'],
+      ['show_subjective_scores', 'INTEGER NOT NULL DEFAULT 0 CHECK (show_subjective_scores IN (0, 1))']
+    ],
+    questions: [
+      ['question_type', "TEXT NOT NULL DEFAULT 'mcq' CHECK (question_type IN ('mcq', 'true_false', 'fill_blank', 'subjective'))"],
+      ['correct_answer', 'TEXT']
+    ],
+    answers: [
+      ['answer_text', 'TEXT'],
+      ['awarded_marks', 'REAL'],
+      ['teacher_feedback', 'TEXT']
+    ],
+    results: [
+      ['grading_status', "TEXT NOT NULL DEFAULT 'graded' CHECK (grading_status IN ('pending', 'graded'))"]
+    ]
+  };
+
+  for (const [table, columns] of Object.entries(additions)) {
+    const existing = new Set(
+      db.prepare(`PRAGMA table_info(${table})`).all().map(column => column.name)
+    );
+    for (const [name, definition] of columns) {
+      if (!existing.has(name)) {
+        db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`);
+      }
+    }
+  }
+
+  db.exec(
+    `UPDATE answers
+     SET awarded_marks = CASE
+       WHEN selected_option = (
+         SELECT correct_option FROM questions WHERE questions.id = answers.question_id
+       ) THEN (
+         SELECT marks FROM questions WHERE questions.id = answers.question_id
+       )
+       ELSE 0
+     END
+     WHERE awarded_marks IS NULL
+       AND (SELECT question_type FROM questions WHERE questions.id = answers.question_id)
+           IN ('mcq', 'true_false')`
+  );
 }
 
 function migrateResultUniqueness(db) {
@@ -72,5 +140,7 @@ module.exports = {
   initializeDatabase,
   getDatabasePath,
   migrateAttemptDeadline,
+  migrateExamIdentity,
+  migrateQuestionTypes,
   migrateResultUniqueness
 };

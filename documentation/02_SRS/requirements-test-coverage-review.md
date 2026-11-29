@@ -60,18 +60,20 @@ The following requirement IDs are **PLANNED - NOT EXECUTED** or otherwise lack a
 - Exact database constraints and parameterized-query behavior are not assertion-tested.
 - Browser, responsive-layout and cross-browser requirements are not covered by the Jest suite.
 
-## Limitations of the 58-Test Suite
-The suite executes 58 passing tests across unit, integration and system levels. It verifies many service, API and lifecycle behaviors, but it does not execute the complete acceptance criteria or all 69 requirement IDs. Passing 58 tests does not establish full requirements coverage.
+## Limitations of the 73-Test Suite
+The latest suite executes 73 passing tests across unit, integration and system levels. It verifies many service, API and lifecycle behaviors, but it does not execute the complete acceptance criteria or all 69 requirement IDs. Passing 73 tests does not establish full requirements coverage.
+
+The frontend API client also has unit tests for the local-file origin error and unexpected non-JSON server responses. These tests improve API error reporting but do not constitute browser-based acceptance testing.
+
+The current implementation also has integration tests for true/false and fill-in-the-blank questions, teacher-marked subjective answers, result release controls and related grading behavior. These are implementation extensions and are not mapped to approved RTM requirement IDs; they do not increase the measured SRS coverage.
 
 ## Recommended Additional Tests
 - Add unauthenticated and cross-role question endpoint tests.
-- Authenticate two Students and attempt cross-student result access.
-- Submit the same attempt twice and verify a 409 or equivalent server rejection.
-- Test automatic timeout finalization and repeated finalizer execution.
-- Add Teacher dashboard and own-examination authorization tests.
+- Expand concurrent manual-versus-automatic finalization stress tests and assert exactly one persisted result.
+- Add browser Teacher dashboard and full role/ownership workflow tests.
 - Test all published/draft/closed examination lifecycle transitions.
 - Test every invalid question and examination boundary.
-- Test server-stored due time and late submissions.
+- Expand deadline-boundary tests around the SRS tolerance and late submissions.
 - Test result persistence and submission metadata.
 - Add database constraint, parameterized-query, restart-persistence and password-storage checks.
 - Add browser smoke tests for navigation and responsive layouts if these requirements are formally in scope.
