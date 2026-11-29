@@ -15,7 +15,7 @@ This directory contains supporting evidence for the Online Examination System SQ
 - Test suites passed: 14 of 14
 - Tests passed: 58 of 58
 - Tests failed: 0
-- Execution time: 12.866 seconds
+- Execution time: 12.324 seconds
 - Execution date: 29 November 2026
 
 Some `console.error` messages appeared during intentionally exercised error-handling scenarios. They did not cause test failures.

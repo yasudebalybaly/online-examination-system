@@ -494,7 +494,7 @@ The existing test execution report records:
 | Test suites | 14 passed, 0 failed |
 | Tests | 58 passed, 0 failed |
 | Snapshots | 0 |
-| Duration | 12.866 seconds |
+| Duration | 12.324 seconds |
 | Execution date | 29 November 2026 |
 | Environment | Local Windows development environment |
 | Test database | `backend/database/test.sqlite` |
