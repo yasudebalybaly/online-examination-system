@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Register | OES</title>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/auth.css"><link rel="stylesheet" href="css/responsive.css"></head>
+<body><main class="auth-layout"><section class="card auth-card"><h1>Create account</h1>
+<form id="register-form"><div class="field"><label for="name">Full name</label><input id="name" required></div>
+<div class="field"><label for="email">Email</label><input id="email" type="email" required></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" minlength="8" required></div>
+<div class="field"><label for="role">Role</label><select id="role"><option value="student">Student</option><option value="teacher">Teacher</option></select></div>
+<p id="message" role="alert"></p><div class="auth-actions"><a href="login.html">Already have an account?</a><button class="btn" type="submit">Register</button></div></form></section></main>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/validation.js"></script>
+<script>document.getElementById('register-form').addEventListener('submit',async(e)=>{e.preventDefault();const name=document.getElementById('name').value.trim(),email=document.getElementById('email').value.trim(),password=document.getElementById('password').value,role=document.getElementById('role').value;if(!name||!validateEmail(email)||!validatePassword(password)){showMessage('message','Enter a name, valid email and password of at least 8 characters');return;}try{const session=await apiRequest('/auth/register',{method:'POST',body:JSON.stringify({name,email,password,role})});localStorage.setItem('oes_token',session.token);localStorage.setItem('oes_user',JSON.stringify(session.user));location.href=role==='teacher'?'teacher-dashboard.html':'student-dashboard.html';}catch(error){showMessage('message',error.message)}});</script>
+</body></html>

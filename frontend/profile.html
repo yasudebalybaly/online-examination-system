@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profile | OES</title>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/responsive.css"></head>
+<body><nav class="navbar"><strong>Profile</strong><a id="dashboard-link" href="student-dashboard.html">Dashboard</a></nav>
+<main class="container"><section class="card" style="max-width:600px;margin:24px auto"><h1>User Profile</h1><div id="profile-details"></div><button class="btn danger" onclick="logout()">Logout</button></section></main>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script>
+<script>const user=requireAuth();if(user){document.getElementById('profile-details').innerHTML=`<p><strong>Name:</strong> ${user.name}</p><p><strong>Email:</strong> ${user.email}</p><p><strong>Role:</strong> ${user.role}</p>`;document.getElementById('dashboard-link').href=user.role==='teacher'?'teacher-dashboard.html':'student-dashboard.html';}</script></body></html>

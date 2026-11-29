@@ -1,0 +1,4 @@
+.auth-layout { min-height:100vh; display:grid; place-items:center; padding:24px; }
+.auth-card { width:min(440px,100%); }
+.auth-card h1 { margin-top:0; color:var(--primary-dark); }
+.auth-actions { display:flex; justify-content:space-between; align-items:center; }

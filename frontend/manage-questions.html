@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manage Questions | OES</title>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/responsive.css"></head>
+<body><nav class="navbar"><strong>Manage Questions</strong><a href="teacher-dashboard.html">Dashboard</a></nav>
+<main class="container"><div class="page-header"><h1 id="exam-title">Examination Questions</h1><button class="btn" type="button" id="publish-btn">Publish</button></div>
+<section class="card"><form id="question-form">
+<div class="field"><label for="question-text">Question</label><textarea id="question-text" required></textarea></div>
+<div class="grid"><div class="field"><label for="option-a">Option A</label><input id="option-a" required></div><div class="field"><label for="option-b">Option B</label><input id="option-b" required></div><div class="field"><label for="option-c">Option C</label><input id="option-c" required></div><div class="field"><label for="option-d">Option D</label><input id="option-d" required></div></div>
+<div class="grid"><div class="field"><label for="correct-option">Correct option</label><select id="correct-option"><option>A</option><option>B</option><option>C</option><option>D</option></select></div><div class="field"><label for="marks">Marks</label><input id="marks" type="number" min="0.5" step="0.5" value="1" required></div></div>
+<p id="message" role="alert"></p><button class="btn" type="submit">Add Question</button></form></section><section id="question-list" class="card" style="margin-top:20px"></section></main>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/teacher.js"></script></body></html>

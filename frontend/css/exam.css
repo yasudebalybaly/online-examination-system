@@ -1,0 +1,5 @@
+.exam-shell { max-width:900px; margin:auto; padding:24px; }
+.exam-header { position:sticky; top:0; z-index:5; background:white; border-bottom:1px solid #dde5ef; padding:12px 24px; display:flex; justify-content:space-between; }
+.question-card { margin-bottom:16px; }
+.options { display:grid; gap:8px; }
+.option-label { display:flex; gap:8px; align-items:center; font-weight:400; border:1px solid #d6dfeb; border-radius:6px; padding:10px; }
