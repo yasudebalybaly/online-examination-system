@@ -1,9 +1,10 @@
 const examUser = typeof requireAuth === 'function' ? requireAuth('student') : null;
 let loadedExam = null;
 let submissionInProgress = false;
-let saveInProgress = false;
 let pendingSaveCount = 0;
 let saveHadFailure = false;
+let countdownTimer = null;
+let autoSubmissionTriggered = false;
 
 async function initializeExam() {
   if (!examUser) return;
@@ -11,128 +12,161 @@ async function initializeExam() {
   const examId = params.get('examId');
   const attemptId = params.get('attemptId');
   if (!examId || !attemptId) {
-    showExamMessage('Missing examination or attempt identifier.');
+    showExamMessage('Missing examination or attempt identifier.', 'error');
+    disableSubmission();
     return;
   }
+  showExamMessage('Loading examination...', 'saving');
   try {
     const exam = await apiRequest(`/exams/${examId}`);
     loadedExam = exam;
-    document.getElementById('exam-name').textContent = exam.title;
-    document.getElementById('question-list').innerHTML = exam.questions.map((question, index) => `
-      <article class="card question-card"><h2>${index + 1}. ${escapeExamHtml(question.question_text)}</h2><div class="options">
-      ${['A','B','C','D'].map(option => `<label class="option-label"><input type="radio" name="question-${question.id}" value="${option}"> ${option}. ${escapeExamHtml(question[`option_${option.toLowerCase()}`])}</label>`).join('')}
-      </div></article>`).join('');
-    document.querySelectorAll('input[type="radio"][name^="question-"]').forEach(input => {
-      input.addEventListener('change', saveSelectedAnswer);
+    const name = document.getElementById('exam-name');
+    name.textContent = exam.title;
+    const questionList = document.getElementById('question-list');
+    questionList.replaceChildren();
+    exam.questions.forEach((question, index) => {
+      const article = document.createElement('article');
+      article.className = 'card question-card';
+      const heading = document.createElement('h2');
+      heading.textContent = `${index + 1}. ${question.question_text}`;
+      const options = document.createElement('div');
+      options.className = 'options';
+      ['A','B','C','D'].forEach(option => {
+        const label = document.createElement('label');
+        label.className = 'option-label';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = `question-${question.id}`;
+        input.value = option;
+        input.addEventListener('change', saveSelectedAnswer);
+        label.append(input, document.createTextNode(` ${option}. ${question[`option_${option.toLowerCase()}`]}`));
+        options.append(label);
+      });
+      article.append(heading, options);
+      questionList.append(article);
     });
     await restoreSavedAnswers(attemptId);
-    const dueEndTime = exam.due_end_time;
-    const deadlineTime = dueEndTime ? new Date(dueEndTime).getTime() : 0;
-    if (deadlineTime) {
-      startTimer(Math.max(0, Math.ceil((deadlineTime - Date.now()) / 1000)));
-    } else {
-      showExamMessage('Server deadline unavailable. Submission is disabled.');
-      document.querySelector('#exam-form button[type="submit"]').disabled = true;
-    }
-  } catch (error) { showExamMessage(error.message); }
-
-  document.getElementById('exam-form').addEventListener('submit', async event => {
-    event.preventDefault();
-    if (submissionInProgress) return;
-    if (pendingSaveCount > 0) {
-      showExamMessage('Answers are still being saved. Please wait.');
+    if (typeof exam.due_end_time !== 'string' || !exam.due_end_time) {
+      showExamMessage('Server deadline unavailable. Submission is disabled.', 'error');
+      disableSubmission();
       return;
     }
-    if (saveHadFailure) {
-      showExamMessage('Some answers failed to save. Retry saving before submitting.');
-      return;
-    }
-    const submitButton = event.submitter;
-    submissionInProgress = true;
-    if (submitButton) submitButton.disabled = true;
-    showExamMessage('Submitting examination...');
-    const params = new URLSearchParams(location.search);
-    if (!loadedExam) {
-      submissionInProgress = false;
-      if (submitButton) submitButton.disabled = false;
-      showExamMessage('Unable to prepare submission.');
-      return;
-    }
-    const answers = loadedExam.questions.map(question => {
-      const selected = document.querySelector(`input[name="question-${question.id}"]:checked`);
-      return { question_id:question.id, selected_option:selected ? selected.value : null };
-    });
-    try {
-      const result = await apiRequest(`/attempts/${params.get('attemptId')}/submit`, { method:'POST', body:JSON.stringify({answers}) });
-      location.href = `result.html?attemptId=${params.get('attemptId')}`;
-    } catch (error) {
-      showExamMessage(error.message);
-      submissionInProgress = false;
-      if (submitButton) submitButton.disabled = false;
-    }
-  });
+    startServerCountdown(exam.due_end_time);
+    showExamMessage('Examination loaded. Your answers are synchronized.', 'success');
+  } catch (error) {
+    showExamMessage(error.message, 'error');
+    disableSubmission();
+  }
+  document.getElementById('exam-form').addEventListener('submit', submitExam);
 }
 
 async function restoreSavedAnswers(attemptId) {
-  try {
-    const answers = await apiRequest(`/attempts/${attemptId}/answers`);
-    for (const answer of answers) {
-      if (!answer.selected_option) continue;
-      const input = document.querySelector(
-        `input[name="question-${answer.question_id}"][value="${answer.selected_option}"]`
-      );
-      if (input) input.checked = true;
-    }
-  } catch (error) {
-    saveHadFailure = true;
-    showExamMessage(`Unable to restore saved answers: ${error.message}`);
-  }
+  const answers = await apiRequest(`/attempts/${attemptId}/answers`);
+  answers.forEach(answer => {
+    if (!answer.selected_option) return;
+    const input = document.querySelector(
+      `input[name="question-${answer.question_id}"][value="${answer.selected_option}"]`
+    );
+    if (input) input.checked = true;
+  });
 }
 
 async function saveSelectedAnswer(event) {
-  const params = new URLSearchParams(location.search);
-  const attemptId = params.get('attemptId');
+  if (submissionInProgress) return;
+  const attemptId = new URLSearchParams(location.search).get('attemptId');
   const questionId = Number(event.target.name.replace('question-', ''));
   pendingSaveCount++;
-  saveInProgress = true;
-  showExamMessage('Saving answer...');
+  showExamMessage('Saving answer...', 'saving');
   try {
     await apiRequest(`/attempts/${attemptId}/answers`, {
       method: 'PUT',
-      body: JSON.stringify({
-        question_id: questionId,
-        selected_option: event.target.value
-      })
+      body: JSON.stringify({ question_id: questionId, selected_option: event.target.value })
     });
+    saveHadFailure = false;
+    showExamMessage('Answer saved.', 'success');
   } catch (error) {
     saveHadFailure = true;
-    showExamMessage(`Answer not saved: ${error.message}`);
+    showExamMessage(`Answer not saved: ${error.message}`, 'error');
   } finally {
     pendingSaveCount--;
-    saveInProgress = pendingSaveCount > 0;
   }
 }
 
-function startTimer(seconds) {
-  const timer = document.getElementById('timer');
-  const interval = setInterval(() => {
-    if (seconds <= 0) {
-      clearInterval(interval);
-      if (!submissionInProgress && pendingSaveCount === 0 && !saveHadFailure) {
+function startServerCountdown(dueEndTime) {
+  if (countdownTimer) clearInterval(countdownTimer);
+  const deadline = new Date(dueEndTime).getTime();
+  if (!Number.isFinite(deadline)) {
+    showExamMessage('Server deadline is invalid. Submission is disabled.', 'error');
+    disableSubmission();
+    return;
+  }
+  const update = () => {
+    const remaining = deadline - Date.now();
+    const timer = document.getElementById('timer');
+    if (remaining <= 0) {
+      timer.textContent = 'Time expired';
+      if (!submissionInProgress && !autoSubmissionTriggered && pendingSaveCount === 0) {
+        autoSubmissionTriggered = true;
         document.getElementById('exam-form').requestSubmit();
-      } else if (!submissionInProgress) {
-        showExamMessage('Exam deadline reached. Answer saving must finish before submission.');
       }
       return;
     }
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-    timer.textContent = `Time remaining: ${minutes}:${String(remainingSeconds).padStart(2,'0')}`;
-    seconds--;
-  }, 1000);
+    timer.textContent = `Time remaining: ${Math.floor(remaining / 60000)}:${String(Math.floor((remaining % 60000) / 1000)).padStart(2, '0')}`;
+  };
+  update();
+  countdownTimer = setInterval(update, 1000);
 }
 
-function showExamMessage(message) { document.getElementById('message').textContent = message; }
-function escapeExamHtml(value) { const div = document.createElement('div'); div.textContent = String(value); return div.innerHTML; }
+async function submitExam(event) {
+  event.preventDefault();
+  if (submissionInProgress) return;
+  if (pendingSaveCount > 0) {
+    showExamMessage('Answers are still being saved. Please wait.', 'saving');
+    return;
+  }
+  if (saveHadFailure) {
+    showExamMessage('At least one answer failed to save. Retry saving before submitting.', 'error');
+    return;
+  }
+  const submitButton = document.querySelector('#exam-form button[type="submit"]');
+  submissionInProgress = true;
+  submitButton.disabled = true;
+  showExamMessage('Submitting examination...', 'saving');
+  const attemptId = new URLSearchParams(location.search).get('attemptId');
+  if (!loadedExam) {
+    submissionInProgress = false;
+    submitButton.disabled = false;
+    showExamMessage('Unable to prepare submission.', 'error');
+    return;
+  }
+  const answers = loadedExam.questions.map(question => {
+    const selected = document.querySelector(`input[name="question-${question.id}"]:checked`);
+    return { question_id: question.id, selected_option: selected ? selected.value : null };
+  });
+  try {
+    await apiRequest(`/attempts/${attemptId}/submit`, {
+      method: 'POST',
+      body: JSON.stringify({ answers })
+    });
+    if (countdownTimer) clearInterval(countdownTimer);
+    showExamMessage('Submitted successfully. Opening result...', 'success');
+    location.href = `result.html?attemptId=${attemptId}`;
+  } catch (error) {
+    submissionInProgress = false;
+    submitButton.disabled = false;
+    showExamMessage(error.message, 'error');
+  }
+}
+
+function disableSubmission() {
+  const button = document.querySelector('#exam-form button[type="submit"]');
+  if (button) button.disabled = true;
+}
+
+function showExamMessage(message, type) {
+  const element = document.getElementById('message');
+  element.className = type === 'error' ? 'error' : type === 'success' ? 'success' : 'notice';
+  element.textContent = message;
+}
 
 initializeExam();

@@ -20,8 +20,21 @@ function listExams(req, res) {
 function getExam(req, res, next) {
   try {
     if (req.user.role === 'student') {
-      const exam = examService.getPublishedExamForStudent(req.params.id);
       const attempt = attemptModel.findByExamAndStudent(req.params.id, req.user.id);
+      const storedExam = examModel.findById(req.params.id);
+      if (!storedExam) {
+        throw Object.assign(new Error('Examination not found'), { statusCode: 404 });
+      }
+      if (storedExam.status !== 'published' && !attempt) {
+        throw Object.assign(new Error('Examination is not available'), { statusCode: 404 });
+      }
+      if (attempt && storedExam.status === 'closed' && attempt.status !== 'in_progress') {
+        throw Object.assign(new Error('Examination attempt is already completed'), { statusCode: 409 });
+      }
+      const exam = {
+        ...storedExam,
+        questions: require('../models/questionModel').listForStudent(req.params.id)
+      };
       return success(res, {
         ...exam,
         due_end_time: attempt ? attempt.due_end_time : null

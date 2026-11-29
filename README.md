@@ -32,6 +32,9 @@ This project follows the instructor-defined nine deliverables listed in [documen
 - Timed student examination attempts
 - Automatic marking and pass/fail generation
 - SQLite persistence
+- Server-side attempt deadlines and automatic timeout finalization
+- Persisted in-examination answers
+- Teacher examination/question editing, closing and result summaries
 
 ## Technology Stack
 - HTML5, CSS3 and Vanilla JavaScript

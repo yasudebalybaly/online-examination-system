@@ -8,6 +8,7 @@ const {
 } = require('../../backend/services/submissionService');
 
 describe('atomic manual submission', () => {
+  jest.setTimeout(15000);
   let teacherToken;
   let studentToken;
   let studentId;

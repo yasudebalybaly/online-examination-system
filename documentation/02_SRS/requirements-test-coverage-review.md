@@ -34,8 +34,8 @@ The following requirements are adequately verified by an executed passing assert
 - **FR-25:** One invalid question condition is tested.
 - **FR-27:** Questions/options are returned, but remaining time is not tested.
 - **FR-28:** One answer submission is tested, but selection changes are not.
-- **FR-32:** Duplicate attempt prevention is tested, but duplicate submission prevention is not.
-- **FR-34:** Answer comparison is tested for manual submission, but automatic submission comparison is not tested.
+- **FR-27:** Server-returned questions and saved answers are tested; browser countdown presentation is not automated.
+- **FR-28:** Persisted answer save/update is tested through the API.
 - **FR-36:** Percentage calculation is tested at exact values, but rounding to two decimal places is not tested.
 - **FR-38:** Submission response/result generation is tested, but every stored answer and submission metadata field is not asserted.
 - **FR-39:** The workflow result response is tested, not the complete Student result listing.
@@ -53,15 +53,15 @@ The following requirement IDs are **PLANNED - NOT EXECUTED** or otherwise lack a
 
 ## Test Coverage Gaps
 - `tests/integration/question.integration.test.js` has the description "adds an MCQ and does not expose it to unauthenticated users", but it sends the request with a Teacher bearer token. It does not make an unauthenticated request; unauthenticated question access is not tested.
-- The result integration tests reject unauthenticated access and nonexistent attempts. They do not authenticate two Students and verify that Student A cannot read Student B's result.
-- The system workflow rejects a second attempt start. It does not separately submit the same attempt twice or verify duplicate submission prevention.
-- Automatic timeout submission is not tested.
-- Teacher examination-result lists and summaries are not tested.
+- Cross-student result access is now tested with two Students.
+- Duplicate attempt and duplicate submission are tested; concurrent manual-versus-worker stress remains limited.
+- Automatic timeout finalization is tested with saved database answers and repeated finalization.
+- Teacher result summaries include ownership tests.
 - Exact database constraints and parameterized-query behavior are not assertion-tested.
 - Browser, responsive-layout and cross-browser requirements are not covered by the Jest suite.
 
-## Limitations of the 17-Test Suite
-The suite has 17 passing automated tests across unit, integration and system levels. It verifies selected service, API and workflow behavior only. It does not execute the complete acceptance criteria or all 69 requirement IDs. Passing 17 tests therefore does not establish full requirements coverage.
+## Limitations of the 58-Test Suite
+The suite executes 58 passing tests across unit, integration and system levels. It verifies many service, API and lifecycle behaviors, but it does not execute the complete acceptance criteria or all 69 requirement IDs. Passing 58 tests does not establish full requirements coverage.
 
 ## Recommended Additional Tests
 - Add unauthenticated and cross-role question endpoint tests.

@@ -77,12 +77,15 @@ describe('cross-student access and examination lifecycle', () => {
       .set('Authorization', `Bearer ${teacherToken}`)
       .send({ ...fixture.exam, title: 'Edited Draft Examination' });
     expect(edit.status).toBe(200);
+    const db = openDatabase();
+    const updated = db.prepare('SELECT title FROM exams WHERE id=?').get(draftId);
+    db.close();
+    expect(updated.title).toBe('Edited Draft Examination');
 
-    const question = await request(app).post(`/api/questions/exam/${examId}`)
+    const publish = await request(app).patch(`/api/exams/${draftId}/status`)
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send(fixture.question);
-    const closeAttemptExam = examId;
-    expect(question.status).toBe(409);
+      .send({ status: 'published' });
+    expect(publish.status).toBe(400);
   });
 
   test('teacher can close published examination and new attempts are rejected', async () => {
@@ -118,9 +121,94 @@ describe('cross-student access and examination lifecycle', () => {
       .set('Authorization', `Bearer ${teacherToken}`)
       .send({ ...fixture.question, question_text: 'Edited question?' });
     expect(edit.status).toBe(200);
+    const verifyDb = openDatabase();
+    const edited = verifyDb.prepare(
+      'SELECT question_text FROM questions WHERE id=?'
+    ).get(question.body.data.id);
+    verifyDb.close();
+    expect(edited.question_text).toBe('Edited question?');
+
     const remove = await request(app).delete(`/api/questions/exam/${draftId}/${question.body.data.id}`)
       .set('Authorization', `Bearer ${teacherToken}`)
       .send();
     expect(remove.status).toBe(200);
+    const verifyDeleteDb = openDatabase();
+    const deleted = verifyDeleteDb.prepare(
+      'SELECT id FROM questions WHERE id=?'
+    ).get(question.body.data.id);
+    verifyDeleteDb.close();
+    expect(deleted).toBeUndefined();
+  });
+
+  test('teacher cannot view another teacher examination summary', async () => {
+    await request(app).post('/api/auth/register').send({
+      ...fixture.teacher,
+      email: 'lifecycle.teacher2@example.com'
+    });
+    const login = await request(app).post('/api/auth/login').send({
+      email: 'lifecycle.teacher2@example.com',
+      password: fixture.teacher.password
+    });
+    const response = await request(app)
+      .get(`/api/results/exam/${examId}/summary`)
+      .set('Authorization', `Bearer ${login.body.data.token}`);
+    expect(response.status).toBe(403);
+  });
+
+  test('owning teacher can view examination summary', async () => {
+    const response = await request(app)
+      .get(`/api/results/exam/${examId}/summary`)
+      .set('Authorization', `Bearer ${teacherToken}`);
+    expect(response.status).toBe(200);
+    expect(response.body.data).toHaveProperty('attempt_count');
+  });
+
+  test('student cannot create, edit or delete questions', async () => {
+    const create = await request(app).post(`/api/questions/exam/${examId}`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send(fixture.question);
+    expect(create.status).toBe(403);
+
+    const edit = await request(app).put(`/api/questions/exam/${examId}/999999`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send(fixture.question);
+    expect(edit.status).toBe(403);
+
+    const remove = await request(app).delete(`/api/questions/exam/${examId}/999999`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send();
+    expect(remove.status).toBe(403);
+  });
+
+  test('active attempt remains accessible after examination closes', async () => {
+    const activeExamResponse = await request(app).post('/api/exams')
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ ...fixture.exam, title: 'Active Close Examination' });
+    const activeExamId = activeExamResponse.body.data.id;
+    await request(app).post(`/api/questions/exam/${activeExamId}`)
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send(fixture.question);
+    await request(app).patch(`/api/exams/${activeExamId}/status`)
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ status: 'published' });
+
+    const activeAttempt = await request(app).post(`/api/attempts/${activeExamId}/start`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send();
+    expect(activeAttempt.status).toBe(201);
+
+    await request(app).patch(`/api/exams/${activeExamId}/status`)
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({ status: 'closed' });
+
+    const examLookup = await request(app).get(`/api/exams/${activeExamId}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(examLookup.status).toBe(200);
+    expect(examLookup.body.data.due_end_time).toBeTruthy();
+
+    const newAttempt = await request(app).post(`/api/attempts/${activeExamId}/start`)
+      .set('Authorization', `Bearer ${otherToken}`)
+      .send();
+    expect(newAttempt.status).toBe(404);
   });
 });
