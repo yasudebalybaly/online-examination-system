@@ -49,7 +49,9 @@ function finalizeSubmission({
       if (!exam) throw httpError('Examination not found', 404);
 
       const questions = db.prepare(
-        'SELECT id, exam_id, question_text, option_a, option_b, option_c, option_d, correct_option, marks FROM questions WHERE exam_id = ? ORDER BY id'
+        `SELECT id, exam_id, question_text, question_type, correct_answer,
+                option_a, option_b, option_c, option_d, correct_option, marks
+         FROM questions WHERE exam_id = ? ORDER BY id`
       ).all(attempt.exam_id);
 
       const questionById = new Map(questions.map(question => [question.id, question]));
@@ -65,24 +67,52 @@ function finalizeSubmission({
             throw httpError('Duplicate question answer is not allowed', 400);
           }
           seenQuestionIds.add(questionId);
+          const question = questionById.get(questionId);
           const selectedOption = answer.selected_option == null
             ? null
-            : answer.selected_option;
-          if (selectedOption !== null && !isValidOption(selectedOption)) {
-            throw httpError('Answer contains an invalid selected option', 400);
+            : String(answer.selected_option).toUpperCase();
+          const answerText = answer.answer_text == null ? null : answer.answer_text;
+          if (answerText !== null &&
+              (typeof answerText !== 'string' || answerText.length > 5000)) {
+            throw httpError('Answer text must be 5000 characters or fewer', 400);
           }
-          normalizedAnswers.push({ question_id: questionId, selected_option: selectedOption });
+          if (['mcq', 'true_false'].includes(question.question_type || 'mcq')) {
+            if (selectedOption !== null &&
+                (!isValidOption(selectedOption) ||
+                 (question.question_type === 'true_false' && !['A', 'B'].includes(selectedOption)))) {
+              throw httpError('Answer contains an invalid selected option', 400);
+            }
+            if (answerText !== null) {
+              throw httpError('Answer contains text for a selection question', 400);
+            }
+          } else if (selectedOption !== null) {
+            throw httpError('Answer contains an option for a text question', 400);
+          }
+          normalizedAnswers.push({
+            question_id: questionId,
+            selected_option: selectedOption,
+            answer_text: answerText
+          });
         }
 
         const insertAnswer = db.prepare(
-          'INSERT OR REPLACE INTO answers (attempt_id, question_id, selected_option) VALUES (?, ?, ?)'
+          `INSERT INTO answers (attempt_id, question_id, selected_option, answer_text)
+           VALUES (?, ?, ?, ?)
+           ON CONFLICT(attempt_id, question_id)
+           DO UPDATE SET selected_option = excluded.selected_option,
+                         answer_text = excluded.answer_text`
         );
         for (const answer of normalizedAnswers) {
-          insertAnswer.run(attemptId, answer.question_id, answer.selected_option);
+          insertAnswer.run(
+            attemptId,
+            answer.question_id,
+            answer.selected_option,
+            answer.answer_text
+          );
         }
       } else {
         const storedAnswers = db.prepare(
-          'SELECT question_id, selected_option FROM answers WHERE attempt_id = ?'
+          'SELECT question_id, selected_option, answer_text FROM answers WHERE attempt_id = ?'
         ).all(attemptId);
         for (const answer of storedAnswers) {
           if (!questionById.has(answer.question_id)) {
@@ -102,29 +132,32 @@ function finalizeSubmission({
       }
 
       const storedAnswers = db.prepare(
-        'SELECT question_id, selected_option FROM answers WHERE attempt_id = ?'
+        'SELECT question_id, selected_option, answer_text, awarded_marks FROM answers WHERE attempt_id = ?'
       ).all(attemptId);
-      const score = gradingService.calculateScore(storedAnswers, questions);
-      const percentage = gradingService.calculatePercentage(
-        score.obtainedMarks,
-        score.totalMarks
+      const grading = gradingService.gradeAttempt(storedAnswers, questions);
+      const updateAward = db.prepare(
+        'UPDATE answers SET awarded_marks = ? WHERE attempt_id = ? AND question_id = ?'
       );
-      const passed = gradingService.evaluatePass(
-        score.obtainedMarks,
-        exam.passing_marks
-      );
+      for (const item of grading.questionGrades) {
+        if (item.question_type !== 'subjective') {
+          updateAward.run(item.awarded_marks, attemptId, item.question_id);
+        }
+      }
+      const passed = !grading.pendingSubjective &&
+        gradingService.evaluatePass(grading.obtainedMarks, exam.passing_marks);
 
       const insertResult = db.prepare(
         `INSERT INTO results
-         (attempt_id, obtained_marks, total_marks, percentage, passed)
-         VALUES (?, ?, ?, ?, ?)`
+         (attempt_id, obtained_marks, total_marks, percentage, passed, grading_status)
+         VALUES (?, ?, ?, ?, ?, ?)`
       );
       const resultInsert = insertResult.run(
         attemptId,
-        score.obtainedMarks,
-        score.totalMarks,
-        percentage,
-        passed ? 1 : 0
+        grading.obtainedMarks,
+        grading.totalMarks,
+        grading.percentage,
+        passed ? 1 : 0,
+        grading.pendingSubjective ? 'pending' : 'graded'
       );
       const result = db.prepare(
         'SELECT * FROM results WHERE id = ?'

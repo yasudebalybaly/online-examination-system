@@ -5,6 +5,8 @@ let pendingSaveCount = 0;
 let saveHadFailure = false;
 let countdownTimer = null;
 let autoSubmissionTriggered = false;
+const answerSaveTimers = new Map();
+const answerSaveRequests = new Map();
 
 async function initializeExam() {
   if (!examUser) return;
@@ -22,6 +24,8 @@ async function initializeExam() {
     loadedExam = exam;
     const name = document.getElementById('exam-name');
     name.textContent = exam.title;
+    const metadata = document.getElementById('exam-meta');
+    metadata.textContent = `${exam.course_name || 'Course not set'} · Created by ${exam.teacher_name || 'Teacher'}`;
     const questionList = document.getElementById('question-list');
     questionList.replaceChildren();
     exam.questions.forEach((question, index) => {
@@ -29,20 +33,44 @@ async function initializeExam() {
       article.className = 'card question-card';
       const heading = document.createElement('h2');
       heading.textContent = `${index + 1}. ${question.question_text}`;
-      const options = document.createElement('div');
-      options.className = 'options';
-      ['A','B','C','D'].forEach(option => {
-        const label = document.createElement('label');
-        label.className = 'option-label';
-        const input = document.createElement('input');
-        input.type = 'radio';
-        input.name = `question-${question.id}`;
-        input.value = option;
-        input.addEventListener('change', saveSelectedAnswer);
-        label.append(input, document.createTextNode(` ${option}. ${question[`option_${option.toLowerCase()}`]}`));
-        options.append(label);
-      });
-      article.append(heading, options);
+      const questionType = question.question_type || 'mcq';
+      article.append(heading);
+      if (questionType === 'mcq' || questionType === 'true_false') {
+        const options = document.createElement('div');
+        options.className = 'options';
+        const optionKeys = questionType === 'true_false' ? ['A', 'B'] : ['A', 'B', 'C', 'D'];
+        optionKeys.forEach(option => {
+          const label = document.createElement('label');
+          label.className = 'option-label';
+          const input = document.createElement('input');
+          input.type = 'radio';
+          input.name = `question-${question.id}`;
+          input.dataset.questionId = String(question.id);
+          input.value = option;
+          input.addEventListener('change', saveSelectedAnswer);
+          const optionText = questionType === 'true_false'
+            ? (option === 'A' ? 'True' : 'False')
+            : `${option}. ${question[`option_${option.toLowerCase()}`]}`;
+          label.append(input, document.createTextNode(` ${optionText}`));
+          options.append(label);
+        });
+        article.append(options);
+      } else {
+        const answer = document.createElement(questionType === 'subjective' ? 'textarea' : 'input');
+        answer.className = 'answer-text';
+        answer.name = `question-${question.id}`;
+        answer.dataset.questionId = String(question.id);
+        answer.maxLength = 5000;
+        if (questionType === 'subjective') {
+          answer.rows = 5;
+          answer.placeholder = 'Write your answer';
+        } else {
+          answer.type = 'text';
+          answer.placeholder = 'Type your answer';
+        }
+        answer.addEventListener('input', queueTextAnswerSave);
+        article.append(answer);
+      }
       questionList.append(article);
     });
     await restoreSavedAnswers(attemptId);
@@ -63,25 +91,59 @@ async function initializeExam() {
 async function restoreSavedAnswers(attemptId) {
   const answers = await apiRequest(`/attempts/${attemptId}/answers`);
   answers.forEach(answer => {
-    if (!answer.selected_option) return;
-    const input = document.querySelector(
-      `input[name="question-${answer.question_id}"][value="${answer.selected_option}"]`
-    );
-    if (input) input.checked = true;
+    if (answer.selected_option) {
+      const input = document.querySelector(
+        `input[name="question-${answer.question_id}"][value="${answer.selected_option}"]`
+      );
+      if (input) input.checked = true;
+    }
+    if (answer.answer_text !== null && answer.answer_text !== undefined) {
+      const input = document.querySelector(
+        `.answer-text[name="question-${answer.question_id}"]`
+      );
+      if (input) input.value = answer.answer_text;
+    }
   });
 }
 
 async function saveSelectedAnswer(event) {
   if (submissionInProgress) return;
-  const attemptId = new URLSearchParams(location.search).get('attemptId');
   const questionId = Number(event.target.name.replace('question-', ''));
-  pendingSaveCount++;
+  await persistAnswer(questionId, { selected_option: event.target.value }, false);
+}
+
+function queueTextAnswerSave(event) {
+  if (submissionInProgress) return;
+  const questionId = Number(event.target.dataset.questionId);
+  const pendingTimer = answerSaveTimers.get(questionId);
+  if (pendingTimer) {
+    clearTimeout(pendingTimer);
+  } else {
+    pendingSaveCount++;
+  }
   showExamMessage('Saving answer...', 'saving');
-  try {
-    await apiRequest(`/attempts/${attemptId}/answers`, {
+  const timer = setTimeout(() => {
+    answerSaveTimers.delete(questionId);
+    persistAnswer(questionId, { answer_text: event.target.value }, true);
+  }, 350);
+  answerSaveTimers.set(questionId, timer);
+}
+
+async function persistAnswer(questionId, fields, alreadyPending) {
+  if (!alreadyPending) pendingSaveCount++;
+  showExamMessage('Saving answer...', 'saving');
+  const attemptId = new URLSearchParams(location.search).get('attemptId');
+  const previousSave = answerSaveRequests.get(questionId) || Promise.resolve();
+  const save = previousSave.catch(() => {}).then(() => apiRequest(
+    `/attempts/${attemptId}/answers`,
+    {
       method: 'PUT',
-      body: JSON.stringify({ question_id: questionId, selected_option: event.target.value })
-    });
+      body: JSON.stringify({ question_id: questionId, ...fields })
+    }
+  ));
+  answerSaveRequests.set(questionId, save);
+  try {
+    await save;
     saveHadFailure = false;
     showExamMessage('Answer saved.', 'success');
   } catch (error) {
@@ -89,6 +151,9 @@ async function saveSelectedAnswer(event) {
     showExamMessage(`Answer not saved: ${error.message}`, 'error');
   } finally {
     pendingSaveCount--;
+    if (answerSaveRequests.get(questionId) === save) {
+      answerSaveRequests.delete(questionId);
+    }
   }
 }
 
@@ -140,6 +205,11 @@ async function submitExam(event) {
     return;
   }
   const answers = loadedExam.questions.map(question => {
+    const questionType = question.question_type || 'mcq';
+    if (['fill_blank', 'subjective'].includes(questionType)) {
+      const answer = document.querySelector(`.answer-text[name="question-${question.id}"]`);
+      return { question_id: question.id, answer_text: answer ? answer.value : null };
+    }
     const selected = document.querySelector(`input[name="question-${question.id}"]:checked`);
     return { question_id: question.id, selected_option: selected ? selected.value : null };
   });

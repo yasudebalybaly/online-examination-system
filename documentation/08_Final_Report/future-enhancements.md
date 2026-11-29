@@ -1,11 +1,10 @@
 # Future Enhancements
 
 Potential enhancements after the initial project:
-- Server-side examination start and deadline enforcement.
-- Mixed MCQ and descriptive questions.
+- Update and approve the SRS/RTM to trace mixed question types, subjective marking and score-release behavior.
 - Teacher analytics and item analysis.
 - Randomized question order.
 - Password reset.
 - Audit logs.
 - Deployment configuration.
-- Expanded browser and accessibility testing.
+- Browser, cross-browser and accessibility testing.

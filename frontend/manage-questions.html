@@ -1,11 +1,119 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manage Questions | OES</title>
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/responsive.css"></head>
-<body><nav class="navbar"><strong>Manage Questions</strong><a href="teacher-dashboard.html">Dashboard</a></nav>
-<main class="container"><div class="page-header"><h1 id="exam-title">Examination Questions</h1><button class="btn" type="button" id="publish-btn">Publish</button></div>
-<section class="card"><form id="question-form">
-<div class="field"><label for="question-text">Question</label><textarea id="question-text" required></textarea></div>
-<div class="grid"><div class="field"><label for="option-a">Option A</label><input id="option-a" required></div><div class="field"><label for="option-b">Option B</label><input id="option-b" required></div><div class="field"><label for="option-c">Option C</label><input id="option-c" required></div><div class="field"><label for="option-d">Option D</label><input id="option-d" required></div></div>
-<div class="grid"><div class="field"><label for="correct-option">Correct option</label><select id="correct-option"><option>A</option><option>B</option><option>C</option><option>D</option></select></div><div class="field"><label for="marks">Marks</label><input id="marks" type="number" min="0.5" step="0.5" value="1" required></div></div>
-<p id="message" role="alert"></p><button class="btn" type="submit">Add Question</button></form></section><section id="question-list" class="card" style="margin-top:20px"></section></main>
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/teacher.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Manage Examination | OES</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="index.html" aria-label="OES, return to home">OES <span>Online Examination System</span></a>
+    <strong>Manage Examination</strong>
+    <a class="btn secondary" href="teacher-dashboard.html">Back to Dashboard</a>
+  </nav>
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 id="exam-title">Examination Questions</h1>
+        <p>Add and manage question types, then publish the assessment when it is ready.</p>
+      </div>
+      <button class="btn" type="button" id="publish-btn">Publish Examination</button>
+    </div>
+
+    <section class="card visibility-settings">
+      <h2>Student score visibility</h2>
+      <p>Scores stay private until you enable each category. Subjective scores are available only after grading.</p>
+      <form id="visibility-form">
+        <div class="settings-grid">
+          <label class="checkbox-field"><input id="show-mcq-scores" type="checkbox"> Multiple-choice scores</label>
+          <label class="checkbox-field"><input id="show-true-false-scores" type="checkbox"> True/false scores</label>
+          <label class="checkbox-field"><input id="show-fill-blank-scores" type="checkbox"> Fill-in-the-blank scores</label>
+          <label class="checkbox-field"><input id="show-subjective-scores" type="checkbox"> Subjective scores after grading</label>
+        </div>
+        <p id="visibility-message" role="status" aria-live="polite"></p>
+        <button class="btn secondary" type="submit">Save visibility settings</button>
+      </form>
+    </section>
+
+    <section class="card visibility-settings">
+      <h2>Course and student access</h2>
+      <p>Share the exam key with students. They must enter it to start this examination.</p>
+      <form id="exam-access-form">
+        <div class="field">
+          <label for="course-name">Course name</label>
+          <input id="course-name" maxlength="120" required>
+        </div>
+        <div class="field">
+          <label for="exam-key">Student exam key</label>
+          <input id="exam-key" minlength="4" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9\x2D]{3,31}" autocomplete="off" required>
+          <small>Use 4-32 letters, numbers or hyphens. Keys are unique across examinations.</small>
+        </div>
+        <p id="access-message" role="status" aria-live="polite"></p>
+        <button class="btn secondary" type="submit">Save course and key</button>
+      </form>
+    </section>
+
+    <section class="card question-editor">
+      <h2>Add a question</h2>
+      <form id="question-form">
+        <div class="field">
+          <label for="question-type">Question type</label>
+          <select id="question-type">
+            <option value="mcq">Multiple choice</option>
+            <option value="true_false">True or false</option>
+            <option value="fill_blank">Fill in the blank</option>
+            <option value="subjective">Subjective (teacher graded)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="question-text">Question</label>
+          <textarea id="question-text" required maxlength="2000"></textarea>
+        </div>
+        <div id="mcq-fields" class="question-type-fields">
+          <div class="grid">
+            <div class="field"><label for="option-a">Option A</label><input id="option-a"></div>
+            <div class="field"><label for="option-b">Option B</label><input id="option-b"></div>
+            <div class="field"><label for="option-c">Option C</label><input id="option-c"></div>
+            <div class="field"><label for="option-d">Option D</label><input id="option-d"></div>
+          </div>
+          <div class="field">
+            <label for="correct-option">Correct option</label>
+            <select id="correct-option"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+          </div>
+        </div>
+        <div id="true-false-fields" class="question-type-fields" hidden>
+          <div class="field">
+            <label for="true-false-answer">Correct answer</label>
+            <select id="true-false-answer"><option value="true">True</option><option value="false">False</option></select>
+          </div>
+        </div>
+        <div id="fill-blank-fields" class="question-type-fields" hidden>
+          <div class="field">
+            <label for="fill-blank-answer">Expected answer</label>
+            <input id="fill-blank-answer" maxlength="500">
+            <small>Answers are checked without case or extra-space differences.</small>
+          </div>
+        </div>
+        <div id="subjective-fields" class="question-type-fields" hidden>
+          <p class="notice">Students will write a response. You will assign marks and feedback from the results page.</p>
+        </div>
+        <div class="field">
+          <label for="marks">Marks</label>
+          <input id="marks" type="number" min="0.5" step="0.5" value="1" required>
+        </div>
+        <p id="message" role="status" aria-live="polite"></p>
+        <button class="btn" type="submit">Add Question</button>
+      </form>
+    </section>
+    <section id="question-list" class="card question-list"></section>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/teacher.js"></script>
+</body>
+</html>

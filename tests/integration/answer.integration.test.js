@@ -45,7 +45,7 @@ describe('persisted attempt answers', () => {
 
     const exam = await request(app).post('/api/exams')
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send({ ...fixture.exam, title: 'Answer Persistence Examination' });
+      .send(fixture.createExamPayload({ title: 'Answer Persistence Examination' }));
     examId = exam.body.data.id;
     const question = await request(app).post(`/api/questions/exam/${examId}`)
       .set('Authorization', `Bearer ${teacherToken}`)
@@ -57,12 +57,12 @@ describe('persisted attempt answers', () => {
 
     const otherExam = await request(app).post('/api/exams')
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send({ ...fixture.exam, title: 'Other Question Examination' });
+      .send(fixture.createExamPayload({ title: 'Other Question Examination' }));
     otherExamId = otherExam.body.data.id;
 
     const start = await request(app).post(`/api/attempts/${examId}/start`)
       .set('Authorization', `Bearer ${studentToken}`)
-      .send();
+      .send({ exam_key: exam.body.data.exam_key });
     attemptId = start.body.data.id;
   });
 

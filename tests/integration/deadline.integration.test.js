@@ -7,6 +7,7 @@ describe('examination deadline API', () => {
   let teacherToken;
   let studentToken;
   let examId;
+  let examKey;
 
   beforeAll(async () => {
     initializeDatabase(openDatabase()).close();
@@ -31,8 +32,9 @@ describe('examination deadline API', () => {
 
     const examResponse = await request(app).post('/api/exams')
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send({ ...fixture.exam, title: 'Deadline Examination', duration_minutes: 30 });
+      .send(fixture.createExamPayload({ title: 'Deadline Examination', duration_minutes: 30 }));
     examId = examResponse.body.data.id;
+    examKey = examResponse.body.data.exam_key;
     await request(app).post(`/api/questions/exam/${examId}`)
       .set('Authorization', `Bearer ${teacherToken}`)
       .send(fixture.question);
@@ -51,7 +53,7 @@ describe('examination deadline API', () => {
 
     const first = await request(app).post(`/api/attempts/${examId}/start`)
       .set('Authorization', `Bearer ${studentToken}`)
-      .send();
+      .send({ exam_key: examKey });
     expect(first.status).toBe(201);
     expect(first.body.data.started_at).toBe(new Date(now).toISOString());
     expect(first.body.data.due_end_time).toBe('2026-11-29T10:30:00.000Z');
@@ -59,7 +61,7 @@ describe('examination deadline API', () => {
     jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-29T10:05:00.000Z'));
     const refreshAttempt = await request(app).post(`/api/attempts/${examId}/start`)
       .set('Authorization', `Bearer ${studentToken}`)
-      .send();
+      .send({ exam_key: examKey });
     expect(refreshAttempt.status).toBe(409);
 
     const db = openDatabase();
@@ -86,7 +88,7 @@ describe('examination deadline API', () => {
     jest.spyOn(Date, 'now').mockReturnValue(startTime);
     const start = await request(app).post(`/api/attempts/${examId}/start`)
       .set('Authorization', `Bearer ${token}`)
-      .send();
+      .send({ exam_key: examKey });
     const exam = await request(app).get(`/api/exams/${examId}`)
       .set('Authorization', `Bearer ${token}`);
     jest.spyOn(Date, 'now').mockReturnValue(startTime + 29 * 60 * 1000);
@@ -111,7 +113,7 @@ describe('examination deadline API', () => {
     jest.spyOn(Date, 'now').mockReturnValue(startTime);
     const start = await request(app).post(`/api/attempts/${examId}/start`)
       .set('Authorization', `Bearer ${token}`)
-      .send();
+      .send({ exam_key: examKey });
     const exam = await request(app).get(`/api/exams/${examId}`)
       .set('Authorization', `Bearer ${token}`);
     jest.spyOn(Date, 'now').mockReturnValue(startTime + 30 * 60 * 1000 + 10001);
@@ -136,13 +138,12 @@ describe('examination deadline API', () => {
 
     const examResponse = await request(app).post('/api/exams')
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send({
-        ...fixture.exam,
+      .send(fixture.createExamPayload({
         title: 'Future Deadline Examination',
         duration_minutes: 30,
         start_time: '2026-12-01T10:00:00.000Z',
         end_time: '2026-12-01T12:00:00.000Z'
-      });
+      }));
     const futureExamId = examResponse.body.data.id;
     await request(app).post(`/api/questions/exam/${futureExamId}`)
       .set('Authorization', `Bearer ${teacherToken}`)
@@ -154,7 +155,7 @@ describe('examination deadline API', () => {
     jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-29T10:00:00.000Z'));
     const start = await request(app).post(`/api/attempts/${futureExamId}/start`)
       .set('Authorization', `Bearer ${token}`)
-      .send();
+      .send({ exam_key: examResponse.body.data.exam_key });
     expect(start.status).toBe(409);
   });
 });

@@ -1,20 +1,94 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Online Examination System</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
-  <nav class="navbar"><strong>Online Examination System</strong><div class="nav-links"><a href="login.html">Login</a><a href="register.html">Register</a></div></nav>
-  <main class="container">
-    <section class="page-header"><div><h1>Online Examination System</h1><p>A focused MCQ examination platform for students and teachers.</p></div><a class="btn" href="login.html">Get Started</a></section>
-    <section class="grid">
-      <article class="card"><h2>For Teachers</h2><p>Create examinations, manage MCQ questions, publish assessments and close submissions.</p></article>
-      <article class="card"><h2>For Students</h2><p>Take published examinations within the configured duration and receive generated results.</p></article>
-      <article class="card"><h2>Quality Engineering</h2><p>This foundation includes a modular architecture, test infrastructure and complete SQE documentation.</p></article>
+<body class="landing-page">
+  <nav class="navbar landing-nav">
+    <a class="brand" href="index.html">OES <span>Online Examination System</span></a>
+    <div class="nav-links">
+      <a href="login.html">Sign in</a>
+      <a class="btn" href="register.html">Create account</a>
+    </div>
+  </nav>
+  <main class="container landing-shell">
+    <section class="landing-hero">
+      <div class="landing-copy">
+        <span class="eyebrow">A clearer way to assess</span>
+        <h1>Examinations that work for everyone.</h1>
+        <p>Create, take and review online examinations in one focused space.</p>
+        <a class="btn landing-cta" href="login.html">Get started</a>
+      </div>
+      <div class="landing-art">
+        <img src="assets/online-examination-hero.png" alt="Online examination illustration with a student and a clock">
+      </div>
+    </section>
+
+    <section class="landing-roles" aria-label="Explore the platform">
+      <button class="role-tile" type="button" data-feature-dialog="student-features">
+        <span class="role-icon" aria-hidden="true">S</span>
+        <span><strong>For students</strong><small>See how taking an exam works</small></span>
+        <span class="role-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="role-tile" type="button" data-feature-dialog="teacher-features">
+        <span class="role-icon teacher-icon" aria-hidden="true">T</span>
+        <span><strong>For teachers</strong><small>Explore exam and grading tools</small></span>
+        <span class="role-arrow" aria-hidden="true">›</span>
+      </button>
+    </section>
+
+    <section class="landing-team" aria-labelledby="team-heading">
+      <h2 id="team-heading">Meet our team</h2>
+      <div class="team-grid">
+        <article class="team-member">
+          <img src="assets/team/ghulam-mujtaba.png" alt="Ghulam Mujtaba">
+          <h3>Ghulam Mujtaba</h3>
+          <p>Group member</p>
+        </article>
+        <article class="team-member team-leader">
+          <img src="assets/team/muhammad-yasir.jpeg" alt="Muhammad Yasir">
+          <h3>Muhammad Yasir</h3>
+          <p>Group leader</p>
+        </article>
+        <article class="team-member">
+          <img src="assets/team/abdul-baseer.png" alt="Abdul Baseer">
+          <h3>Abdul Baseer</h3>
+          <p>Group member</p>
+        </article>
+      </div>
     </section>
   </main>
+
+  <dialog class="feature-dialog" id="student-features">
+    <form method="dialog"><button class="dialog-close" aria-label="Close">×</button></form>
+    <span class="eyebrow">Student features</span>
+    <h2>Focus on your exam</h2>
+    <ul>
+      <li>View available examinations and start when ready.</li>
+      <li>Use a server-synchronized countdown.</li>
+      <li>Your answers are saved as you work.</li>
+      <li>See released scores and teacher feedback.</li>
+    </ul>
+    <a class="btn" href="login.html">Sign in to continue</a>
+  </dialog>
+
+  <dialog class="feature-dialog" id="teacher-features">
+    <form method="dialog"><button class="dialog-close" aria-label="Close">×</button></form>
+    <span class="eyebrow">Teacher features</span>
+    <h2>Build and review assessments</h2>
+    <ul>
+      <li>Create and manage examinations from your dashboard.</li>
+      <li>Use multiple-choice, true/false, fill-in-the-blank and subjective questions.</li>
+      <li>Review student results and grade subjective responses.</li>
+      <li>Choose when students can see score categories.</li>
+    </ul>
+    <a class="btn" href="login.html">Sign in to continue</a>
+  </dialog>
+  <script src="js/auth.js"></script>
+  <script src="js/landing.js"></script>
 </body>
 </html>

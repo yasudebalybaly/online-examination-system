@@ -1,15 +1,13 @@
 # Online Examination System
 
 ## Project Overview
-The Online Examination System is a web-based MCQ examination platform developed for the Software Quality Engineering semester project at Sukkur IBA University. It supports controlled teacher and student roles, examination management and automated scoring.
+The Online Examination System is a web-based examination platform developed for the Software Quality Engineering semester project at Sukkur IBA University. It supports teacher and student roles, timed assessments, objective question grading and teacher-reviewed subjective answers.
 
 ## Problem Statement
-Manual examination administration can make question distribution, answer collection and marking slow or inconsistent. This project proposes a web-based system that applies role-based access and server-side automatic grading to a focused MCQ examination scope.
+Manual examination administration can make question distribution, answer collection and marking slow or inconsistent. This project provides a role-based web system for creating, taking and reviewing online examinations.
 
 ## Current Project Status
-**Deliverable 3 — Software Design and GitHub is in progress in documentation.**
-
-The current workspace is a design and repository-preparation foundation. A full working application is not claimed by this deliverable. The static UI prototype pages are wireframes and contain no authentication or database functionality.
+The current workspace contains a working web application and project documentation. Automated tests cover supported API workflows. A limited manual browser smoke check verified the teacher publish redirect and student exam-key workflow; comprehensive browser acceptance testing remains pending.
 
 **Project Leader:** Muhammad Yasir
 **Project Group:** Muhammad Yasir, Ghulam Mujtaba, Abdul Baseer
@@ -19,22 +17,26 @@ This project follows the instructor-defined nine deliverables listed in [documen
 
 ## Objectives
 - Provide role-based access for teachers and students.
-- Support creation, publishing and closing of MCQ examinations.
+- Support creation, publishing and closing of examinations.
 - Prevent duplicate student attempts.
-- Generate objective, automatically graded results.
+- Automatically grade objective questions and support teacher grading for subjective answers.
 - Demonstrate software quality planning and testing practices.
 
 ## Features
 - Teacher and student registration and login
 - JWT-based authentication and role authorization
 - Examination creation and publishing
-- MCQ question management
+- Course and creator attribution on examinations
+- Teacher-entered, unique exam keys required for students to start an attempt
+- Multiple-choice, true/false, fill-in-the-blank and subjective question management
 - Timed student examination attempts
 - Automatic marking and pass/fail generation
 - SQLite persistence
 - Server-side attempt deadlines and automatic timeout finalization
 - Persisted in-examination answers
 - Teacher examination/question editing, closing and result summaries
+- Teacher-controlled release of per-type scores and subjective feedback
+- Teacher exam deletion, with associated questions, attempts, saved answers and results removed
 
 ## Technology Stack
 - HTML5, CSS3 and Vanilla JavaScript
@@ -109,10 +111,10 @@ The repository prepares the following testing commands:
 - `npm run test:system`
 - `npm run test:coverage`
 
-These commands describe intended test execution. Final test execution evidence should be attached to the test report and screenshots after the team runs them in a controlled environment.
+The latest recorded `npm test` run passed 18 of 18 suites and 73 of 73 tests (0 snapshots, 20.461 seconds) on 30 November 2026. Refer to `tests/evidence/test-execution-report.md` and `tests/evidence/jest-test-run.log`. Other commands should be treated as available scripts, not as evidence of having been executed.
 
 ## Project Scope
-The first release is limited to MCQ examinations. AI proctoring, video proctoring, payments, essay evaluation and mobile applications are excluded.
+The implementation supports multiple-choice, true/false, fill-in-the-blank and teacher-graded subjective questions. Each examination records its course and creator, and a teacher-entered unique key is required to start a student attempt. Fill-in-the-blank grading uses case-insensitive, whitespace-normalized matching. Deleting an examination permanently removes its associated questions, attempts, saved answers and results after teacher confirmation. Mixed question types and exam-key access are implementation extensions not yet reflected in the approved MCQ-focused SRS/RTM. AI proctoring, video proctoring, payments, automated essay evaluation and mobile applications are excluded.
 
 ## System Design Documentation
 - `documentation/03_System_Design/system-architecture.md`
@@ -127,17 +129,10 @@ The first release is limited to MCQ examinations. AI proctoring, video proctorin
 Open the static prototype README for browser viewing instructions.
 
 ## GitHub Repository Status
-The workspace is a local Git repository.
-
-- Current branch: `main`
-- Commits: none have been made
-- GitHub remote: not configured
-- GitHub push status: no files have been pushed to GitHub
-
-The GitHub issue templates and pull request template are prepared. Actual branches, issues, commits, reviews and publication must be created by the three-member team.
+The verified workspace branch is `feature/interface-redesign`, tracking the `origin` remote. This workspace has uncommitted changes; review them before creating a commit or pull request. Issue templates and a pull-request template are present, but individual reviews and contributions must be supported by repository evidence.
 
 ## SQE Activities
-The `documentation` directory contains the project proposal, SRS, design, SQA plan, testing templates, defect process and quality metrics templates. Metrics and actual test evidence must be completed only after execution.
+The `documentation` directory contains the project proposal, SRS, design, SQA plan, testing materials, defect process and quality metrics. The latest automated test result is recorded in `tests/evidence/`; requirements coverage, browser testing and UAT are still pending evidence.
 
 ## Group Collaboration
 - Team: Muhammad Yasir, Ghulam Mujtaba, Abdul Baseer
@@ -147,4 +142,4 @@ The `documentation` directory contains the project proposal, SRS, design, SQA pl
 - Individual contributions: no assignments or achievements are claimed until supported by repository or meeting evidence
 
 ## Test Execution Status
-No final or instructor-acceptance test result is claimed in this setup document. Test execution and evidence will be recorded only after the team performs and reviews the tests.
+The recorded Jest result is automated API/service evidence. A limited manual browser smoke check is documented in `tests/evidence/test-execution-report.md`; comprehensive browser workflows, responsive testing and UAT remain pending evidence.

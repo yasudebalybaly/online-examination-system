@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student Dashboard | OES</title>
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/responsive.css"></head>
-<body><nav class="navbar"><strong>Student Dashboard</strong><div class="nav-links"><a href="student-dashboard.html">Exams</a><a href="result.html">Results</a><a href="profile.html">Profile</a><button class="btn secondary" onclick="logout()">Logout</button></div></nav>
-<main class="container dashboard-main"><div class="page-header"><h1>Published Examinations</h1></div><div id="exam-list" class="grid"><p>Loading examinations...</p></div></main>
+<body><nav class="navbar"><a class="brand" href="index.html" aria-label="OES, return to home">OES <span>Online Examination System</span></a><strong>Student Dashboard</strong><div class="nav-links"><a class="btn secondary" href="student-dashboard.html" aria-current="page">Dashboard</a><a href="result.html">Results</a><a href="profile.html">Profile</a><button class="btn secondary" onclick="logout()">Logout</button></div></nav>
+<main class="container dashboard-main"><div class="page-header"><div><h1>Available examinations</h1><p>Enter the exam key shared by your teacher to begin. Your answers are saved as you work.</p></div></div><div id="exam-list" class="grid"><p>Loading examinations...</p></div></main>
 <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/student.js"></script></body></html>

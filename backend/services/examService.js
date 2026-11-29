@@ -3,12 +3,27 @@ const questionModel = require('../models/questionModel');
 
 const LATE_SUBMISSION_TOLERANCE_MS = 10 * 1000;
 
-function validateExamPayload(payload) {
+function validateExamIdentity(payload = {}) {
+  const courseName = typeof payload.course_name === 'string'
+    ? payload.course_name.trim()
+    : '';
+  const examKey = typeof payload.exam_key === 'string'
+    ? payload.exam_key.trim().toUpperCase()
+    : '';
+  if (!courseName || courseName.length > 120) {
+    throw Object.assign(new Error('Course name is required and must not exceed 120 characters'), { statusCode: 400 });
+  }
+  if (!/^[A-Z0-9][A-Z0-9-]{3,31}$/.test(examKey)) {
+    throw Object.assign(new Error('Exam key must be 4-32 letters, numbers or hyphens'), { statusCode: 400 });
+  }
+  return { course_name: courseName, exam_key: examKey };
+}
+
+function validateExamPayload(payload = {}) {
   const duration = Number(payload.duration_minutes);
   const passingMarks = Number(payload.passing_marks);
-  if (typeof payload.title !== 'string' ||
-      payload.title.trim() === '' ||
-      payload.title.length > 150) {
+  const title = typeof payload.title === 'string' ? payload.title.trim() : '';
+  if (!title || title.length > 150) {
     throw Object.assign(new Error('Title is required and must not exceed 150 characters'), { statusCode: 400 });
   }
   if (!Number.isInteger(duration) || duration < 1 || duration > 300) {
@@ -18,7 +33,8 @@ function validateExamPayload(payload) {
     throw Object.assign(new Error('Passing marks must be a non-negative whole number'), { statusCode: 400 });
   }
   return {
-    title: payload.title,
+    ...validateExamIdentity(payload),
+    title,
     description: payload.description || '',
     duration_minutes: duration,
     passing_marks: passingMarks,
@@ -30,6 +46,8 @@ function validateExamPayload(payload) {
 function getPublishedExamForStudent(examId) {
   const exam = examModel.findPublishedById(examId);
   if (!exam) throw Object.assign(new Error('Published examination not found'), { statusCode: 404 });
+  delete exam.exam_key;
+  delete exam.teacher_id;
   return {
     ...exam,
     questions: questionModel.listForStudent(examId)
@@ -82,6 +100,7 @@ function isAutomaticSubmissionDue(dueEndTime, now = Date.now()) {
 }
 
 module.exports = {
+  validateExamIdentity,
   validateExamPayload,
   getPublishedExamForStudent,
   calculateAttemptDeadline,

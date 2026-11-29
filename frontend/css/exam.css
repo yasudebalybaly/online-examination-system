@@ -1,5 +1,50 @@
-.exam-shell { max-width:900px; margin:auto; padding:24px; }
-.exam-header { position:sticky; top:0; z-index:5; background:white; border-bottom:1px solid #dde5ef; padding:12px 24px; display:flex; justify-content:space-between; }
-.question-card { margin-bottom:16px; }
-.options { display:grid; gap:8px; }
-.option-label { display:flex; gap:8px; align-items:center; font-weight:400; border:1px solid #d6dfeb; border-radius:6px; padding:10px; }
+.exam-shell { width: min(900px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 56px; }
+.exam-header {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px max(24px, calc((100vw - 900px) / 2));
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 6px 18px rgba(27, 44, 80, .045);
+  backdrop-filter: blur(14px);
+}
+.exam-nav { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; }
+.exam-identity { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.exam-header strong { overflow: hidden; color: var(--text); font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
+#exam-meta { overflow: hidden; color: var(--muted); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
+#timer {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid #dbe3fa;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.question-card { margin-bottom: 18px; padding: clamp(20px, 4vw, 28px); }
+.question-card h2 { margin: 0 0 20px; font-size: 1.15rem; }
+.options { display: grid; gap: 10px; }
+.option-label {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: #fff;
+  color: #43506a;
+  cursor: pointer;
+  font-weight: 550;
+  transition: border-color .16s ease, background .16s ease;
+}
+.option-label:hover { border-color: #bac8ef; background: #f9faff; }
+.option-label:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+.option-label input { width: 17px; height: 17px; accent-color: var(--primary); }
+#exam-form > .btn { min-width: 190px; }

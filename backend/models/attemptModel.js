@@ -34,9 +34,16 @@ function saveAnswers(attemptId, answers) {
   const db = openDatabase();
   const transaction = db.transaction(items => {
     const insert = db.prepare(
-      'INSERT OR REPLACE INTO answers (attempt_id, question_id, selected_option) VALUES (?, ?, ?)'
+      `INSERT OR REPLACE INTO answers
+       (attempt_id, question_id, selected_option, answer_text)
+       VALUES (?, ?, ?, ?)`
     );
-    items.forEach(answer => insert.run(attemptId, answer.question_id, answer.selected_option));
+    items.forEach(answer => insert.run(
+      attemptId,
+      answer.question_id,
+      answer.selected_option || null,
+      answer.answer_text || null
+    ));
   });
   transaction(answers);
   db.close();
@@ -45,22 +52,29 @@ function saveAnswers(attemptId, answers) {
 function listAnswers(attemptId) {
   const db = openDatabase();
   const answers = db.prepare(
-    'SELECT question_id, selected_option FROM answers WHERE attempt_id = ?'
+    'SELECT question_id, selected_option, answer_text FROM answers WHERE attempt_id = ?'
   ).all(attemptId);
   db.close();
-  return answers;
+  return answers.map(answer => {
+    if (answer.answer_text === null) {
+      const { answer_text, ...optionAnswer } = answer;
+      return optionAnswer;
+    }
+    return answer;
+  });
 }
 
-function saveAnswer(attemptId, questionId, selectedOption) {
+function saveAnswer(attemptId, questionId, selectedOption, answerText) {
   const db = openDatabase();
   try {
     const transaction = db.transaction(() => {
       db.prepare(
-        `INSERT INTO answers (attempt_id, question_id, selected_option)
-         VALUES (?, ?, ?)
+        `INSERT INTO answers (attempt_id, question_id, selected_option, answer_text)
+         VALUES (?, ?, ?, ?)
          ON CONFLICT(attempt_id, question_id)
-         DO UPDATE SET selected_option = excluded.selected_option`
-      ).run(attemptId, questionId, selectedOption);
+         DO UPDATE SET selected_option = excluded.selected_option,
+                       answer_text = excluded.answer_text`
+      ).run(attemptId, questionId, selectedOption, answerText);
     });
     transaction.immediate();
   } finally {

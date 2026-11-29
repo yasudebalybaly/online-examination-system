@@ -7,7 +7,7 @@
 **Project Leader:** Muhammad Yasir
 **Project Group:** Muhammad Yasir, Ghulam Mujtaba, and Abdul Baseer
 **Repository:** `online-examination-system`
-**Current branch inspected:** `docs/final-report-evidence`
+**Current branch inspected:** `feature/interface-redesign`
 **Report status:** Consolidated evidence-based project report
 
 ---
@@ -31,7 +31,7 @@
 
 ## 1.1 Project Overview
 
-The Online Examination System is a web-based application for administering multiple-choice examinations in an educational setting. The project scope is limited to MCQ examinations for two roles:
+The Online Examination System is a web-based application for administering examinations in an educational setting. The approved SRS describes an MCQ-only scope; the current implementation extends this with true/false, fill-in-the-blank and teacher-graded subjective questions. The system supports two roles:
 
 - Teachers create and manage examinations and questions.
 - Students start attempts, answer questions and view their own results.
@@ -53,7 +53,8 @@ Manual examination administration can introduce delays in question distribution,
 
 ### Included
 
-- MCQ examinations
+- MCQ, true/false, fill-in-the-blank and teacher-graded subjective questions in the implementation
+- MCQ examination requirements as specified by the approved SRS
 - Teacher and Student roles
 - Registration and login
 - Examination and question management
@@ -62,13 +63,14 @@ Manual examination administration can introduce delays in question distribution,
 - Automated grading
 - Student result access
 - Teacher result summaries
+- Teacher-controlled release of question-type scores and subjective feedback
 
 ### Out of Scope
 
 - AI cheating detection
 - Video proctoring
 - Online payments
-- Essay or descriptive-answer evaluation
+- Automated essay or descriptive-answer evaluation
 - Mobile applications
 - Unnecessary external services
 
@@ -125,6 +127,8 @@ The detailed master RTM contains:
 - 42 functional requirements: FR-01 through FR-42
 - 27 non-functional requirements: NFR-01 through NFR-27
 - 69 requirement rows in total
+
+The approved SRS remains MCQ-focused. The implementation and `tests/integration/question-types.integration.test.js` extend behavior to true/false, fill-in-the-blank and teacher-marked subjective questions, including score-release controls. These added capabilities are not yet represented as approved RTM requirement rows and are not counted as verified SRS requirements.
 
 The master RTM currently has:
 
@@ -279,7 +283,7 @@ The actual implementation currently maintains the core attempt, answer and resul
 - Foreign-key enforcement
 - Server-stored `due_end_time`
 
-The detailed design documents include a separate Options entity, but the current implementation uses fixed `option_a` through `option_d` columns. This is consistent with the existing MCQ scope only for four-option questions and should not be described as implemented 2–6-option support.
+The detailed design documents include a separate Options entity, but the implementation uses fixed `option_a` through `option_d` columns for MCQs. It also stores a question type and correct text answer for fill-in-the-blank questions; true/false uses the objective option representation, and subjective responses are teacher-marked. Do not describe the implementation as supporting configurable 2–6-option questions.
 
 Detailed design: [Database Design](../03_System_Design/database-design.md) and [ER Diagram](../03_System_Design/database-er-diagram.md).
 
@@ -307,10 +311,12 @@ Detailed design: [Database Design](../03_System_Design/database-design.md) and [
 - Answers can be saved and restored through API endpoints.
 - Manual submission and automatic timeout finalization use a shared transaction-backed submission service.
 - The submission transaction updates the attempt, stores answers and inserts one result.
+- Objective answers are automatically graded; subjective answers remain pending until the owning Teacher grades them.
+- Teachers can control release of question-type marks and subjective feedback to Students.
 
 ## 3.6 GitHub and Version Control
 
-The repository has a configured remote under the `online-examination-system` project name. The inspected branch is `docs/final-report-evidence`.
+The repository has a configured `origin` remote for `online-examination-system`. The inspected workspace branch is `feature/interface-redesign` and has uncommitted changes; this state should be rechecked before a commit or pull request.
 
 GitHub preparation includes issue templates and a pull-request template. The group collaboration strategy defines:
 
@@ -491,25 +497,28 @@ The existing test execution report records:
 
 | Measure | Recorded Result |
 |---|---|
-| Test suites | 14 passed, 0 failed |
-| Tests | 58 passed, 0 failed |
+| Test suites | 18 passed, 0 failed |
+| Tests | 73 passed, 0 failed |
 | Snapshots | 0 |
-| Duration | 12.324 seconds |
-| Execution date | 29 November 2026 |
+| Duration | 15.896 seconds |
+| Execution date | 30 November 2026 |
 | Environment | Local Windows development environment |
 | Test database | `backend/database/test.sqlite` |
 | Runner | Jest with `--runInBand` |
 
 Evidence: [Test Execution Report](../../tests/evidence/test-execution-report.md) and the complete raw [Jest terminal log](../../tests/evidence/jest-test-run.log).
 
-The terminal log includes expected/error-handling `console.error` messages emitted by automatic-submission tests. These messages are intentional worker error-handling coverage and do not indicate failed tests. The actual Jest result was all 14 suites and all 58 tests passing with a successful exit status.
+Automatic-submission error-path tests emit expected `console.error` diagnostics while exercising worker error handling. These messages do not indicate failed tests. The actual Jest result was all 18 suites and all 73 tests passing with a successful exit status.
+
+Manual browser verification on 30 November 2026 covered the seven reported workflows: exam creation and unique-key generation, student key-based access, all four question types, subjective marking, teacher-controlled score release, exam deletion with associated records, and home/dashboard navigation. These checks were performed manually and are not automated browser tests or comprehensive cross-browser/security testing. No screenshot or recording was retained.
 
 ## 6.2 Passed and Failed Tests
 
-- Latest recorded run: 14 suites passed.
-- Latest recorded run: 58 tests passed.
+- Latest recorded run: 18 suites passed.
+- Latest recorded run: 73 tests passed.
 - Latest recorded run: 0 failed tests.
-- Browser-based UI test coverage: **Not executed**.
+- Limited manual browser smoke check: **Executed; see §6.1.**
+- Comprehensive browser/UI testing: **Pending evidence**.
 - User acceptance testing: **Pending evidence**.
 
 ## 6.3 Defect Management
@@ -537,7 +546,7 @@ No defect count or fix success percentage is invented.
 - Public or controlled Teacher registration remains unresolved under A-01.
 - Logout is client-side token removal and is not a server-side session invalidation mechanism.
 - Submission records do not currently store separate Manual/Automatic submission-type metadata.
-- The README still contains older Git-status wording and a Deliverable 3 “in progress” status that should be reconciled with the current branch and implementation.
+- GitHub collaboration evidence is partial; contributions and reviews for all three members require supporting repository records.
 - Complete UAT and manual acceptance evidence is pending.
 
 ---
@@ -555,7 +564,7 @@ Test Pass Rate = (Passed tests / Executed tests) × 100
 Calculation:
 
 ```text
-58 / 58 × 100 = 100%
+73 / 73 × 100 = 100%
 ```
 
 Status: Measured baseline.
@@ -601,7 +610,7 @@ No confirmed defect count or approved code-size denominator is available.
 
 ## 7.5 Interpretation
 
-- The 100% pass rate is evidence for the 58 executed automated tests only.
+- The 100% pass rate is evidence for the 73 executed automated tests only.
 - It does not imply full requirements or browser compliance.
 - Requirements coverage remains pending.
 - Defect metrics remain unavailable until confirmed defects and verified code measurements exist.
@@ -624,7 +633,10 @@ Implemented or partially implemented areas include:
 | Examination creation | Implemented and tested for valid and Student-denied paths |
 | Draft, Published and Closed transitions | Implemented for selected workflows |
 | Examination editing | Implemented for Draft examinations |
-| MCQ question creation | Implemented and partially tested |
+| MCQ question creation | Implemented and tested in the automated suite |
+| True/false and fill-in-the-blank questions | Implemented and tested by question-type integration tests |
+| Subjective answers, teacher marking and feedback | Implemented and tested by question-type integration tests |
+| Per-type score and feedback release controls | Implemented and tested through API integration tests |
 | Question editing/deletion | Implemented; persistence assertions exist |
 | Server deadline storage | Implemented and tested |
 | Answer save/update API | Implemented and tested |
@@ -634,6 +646,7 @@ Implemented or partially implemented areas include:
 | Cross-student result protection | Implemented and tested |
 | Teacher result summary API | Implemented and partially documented |
 | Teacher result frontend | Implemented without browser verification |
+| Exam deletion | Implemented; owning teacher can delete exams with attempts; associated questions, attempts, answers and results are cascade-deleted and verified by integration tests |
 
 ## 8.2 Installation and Execution
 
@@ -668,7 +681,7 @@ Do not commit `.env`, real JWT secrets or SQLite database files.
 
 - Browser UI testing is pending.
 - UAT is not evidenced.
-- The raw Jest terminal log is archived at tests/evidence/jest-test-run.log.
+- The raw Jest terminal log is archived at `tests/evidence/jest-test-run.log`; it records 18 passing suites and 73 passing tests.
 - Six application screenshots are available. Additional workflow screenshots and demonstration recordings remain pending.
 - Requirements coverage percentage is pending.
 - Defect density is not measured.
@@ -695,7 +708,7 @@ Team:
 - Add password-reset and audit capabilities if approved.
 - Add item analysis and analytics.
 - Improve deployment configuration.
-- Add mixed MCQ/options support if the scope is formally expanded.
+- Update and approve the SRS/RTM to trace mixed question types, subjective marking and score-release behavior.
 
 ---
 
@@ -707,7 +720,7 @@ Team:
 2. Explain the three-layer architecture.
 3. Demonstrate Teacher login and dashboard.
 4. Create a Draft examination.
-5. Add and edit MCQ questions.
+5. Add and edit MCQ, true/false, fill-in-the-blank and subjective questions.
 6. Publish and close an examination.
 7. Demonstrate Student login and published-examination access.
 8. Start an attempt and save answers.
@@ -715,8 +728,9 @@ Team:
 10. Submit and show server-confirmed result.
 11. Demonstrate duplicate-attempt or duplicate-submission protection.
 12. Explain automatic timeout processing.
-13. Run the automated Jest suite.
-14. Explain 100% test-pass metric and its limitations.
+13. Demonstrate subjective marking and teacher-controlled result visibility.
+14. Run the automated Jest suite.
+15. Explain the test pass rate, the requirements-coverage gap and their limitations.
 
 ## 9.2 Features to Demonstrate
 
@@ -736,7 +750,7 @@ Do not claim browser-based behavior as evidenced if the demonstration is not per
 
 - Explain unit, integration and system test levels.
 - Demonstrate `npm test`.
-- Reference the recorded 14-suite and 58-test result.
+- Reference the latest recorded 18-suite and 73-test result.
 - Explain the separate test database.
 - Explain transaction rollback tests and duplicate-finalization tests.
 - Explain that browser UAT remains pending.
