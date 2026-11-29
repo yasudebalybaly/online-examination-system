@@ -1,6 +1,6 @@
 
 > online-examination-system@0.1.0 test
-> jest --runInBand --runInBand
+> jest --runInBand
 
 PASS tests/integration/submission.integration.test.js
 PASS tests/integration/security-and-lifecycle.integration.test.js
@@ -8,9 +8,9 @@ PASS tests/integration/deadline.integration.test.js
 PASS tests/integration/answer.integration.test.js
 PASS tests/system/examination-workflow.test.js
 PASS tests/integration/exam.integration.test.js
-PASS tests/integration/auth.integration.test.js
-PASS tests/integration/question.integration.test.js
 PASS tests/integration/result.integration.test.js
+PASS tests/integration/question.integration.test.js
+PASS tests/integration/auth.integration.test.js
 PASS tests/integration/automatic-submission.integration.test.js
   ● Console
 
@@ -73,12 +73,12 @@ PASS tests/integration/automatic-submission.integration.test.js
       at Object.processExpiredAttempts (tests/integration/automatic-submission.integration.test.js:156:26)
 
 PASS tests/unit/auth.test.js
-PASS tests/unit/deadline.test.js
 PASS tests/unit/grading.test.js
+PASS tests/unit/deadline.test.js
 PASS tests/unit/validation.test.js
 
 Test Suites: 14 passed, 14 total
 Tests:       58 passed, 58 total
 Snapshots:   0 total
-Time:        12.694 s, estimated 13 s
+Time:        12.324 s, estimated 13 s
 Ran all test suites.
